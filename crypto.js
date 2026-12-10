@@ -14,9 +14,10 @@ const lessons = {
     transfer:'같은 “암호화된 연결”인데, 웹사이트는 왜 내가 입력한 검색어를 읽을 수 있을까요?',
     answer:'검색 서비스가 연결의 수신자이기 때문입니다. 어디까지 비밀이 유지되는지 판단하려면 누가 복호화 키를 가지고 있는지 먼저 살펴보세요.',
     refs:[
-      ['서비스 안내 · 한국어','Signal · 안심하고 공유하세요','https://signal.org/ko/','한국어 안내에서 대화 내용이 보호되는 범위를 확인하세요.'],
-      ['기술 표준 · 영어','IETF · TLS 1.3, RFC 8446 (2018)','https://www.rfc-editor.org/rfc/rfc8446.html#section-1.2','1.2절에서 핸드셰이크와 이후 기록 보호가 맡는 일을 비교하세요.'],
-      ['기술 표준 · 영어','NIST · AES, FIPS 197','https://csrc.nist.gov/pubs/fips/197/final','초록에서 하나의 비밀 키를 사용하는 블록 암호와 키 길이를 확인하세요.']],
+      ['서비스 안내 · 한국어','Signal · 안심하고 공유하세요','https://signal.org/ko/','‘안심하고 공유하세요’에서 엔드투엔드 암호화를 찾아보세요. 대화의 양 끝에는 누구의 기기가 있을까요?'],
+      ['기술 표준 · 영어','IETF · TLS 1.3, RFC 9846 (2026)','https://www.rfc-editor.org/rfc/rfc9846.html#section-1','1절 Introduction에서 handshake와 record를 찾으세요. 앞 단계에서 정한 열쇠를 다음 단계에서 어떤 일에 쓸까요?'],
+      ['기술 표준 · 영어','NIST · AES, FIPS 197','https://csrc.nist.gov/pubs/fips/197/final','초록에서 AES-128·192·256의 숫자가 뜻하는 키 길이를 확인하세요. 이 실험은 256비트 키를 씁니다.'],
+      ['기술 표준 · 영어','NIST · GCM, SP 800-38D','https://csrc.nist.gov/pubs/sp/800/38/d/final','초록의 authenticated encryption은 내용을 숨기는 동시에 바뀌었는지 검사한다는 뜻입니다.']],
   },
   hash: {
     chapter:'03 · 해시 함수',title:'파일 한 글자가 바뀌었다면?',
@@ -25,26 +26,26 @@ const lessons = {
     task:'온도를 1도 바꿔 보세요',prompt:'파일로 계산한 비교용 값을 여기서는 지문이라고 부릅니다. 기록을 되돌리면 지문도 돌아올까요?',
     takeaway:'기록이 달라지면 지문을 비교해 알아챌 수 있습니다. 두 지문이 다르면 파일 내용도 다릅니다. 이렇게 계산한 지문이 해시값입니다.',
     choices:['21도로 되돌리기','22도로 바꾸기'], hint:'지금은 원본입니다. 22도로 바꾸고 두 지문을 비교하세요.',
-    theory:'해시 함수는 데이터를 정해진 길이의 값으로 바꿉니다. SHA-256의 결과는 256비트이고 화면에서는 16진수 64자리로 표시합니다. 같은 입력은 항상 같은 값을 냅니다. 서로 다른 해시가 나오면 두 입력은 반드시 다릅니다. 해시값에는 원문을 열어 보는 복호화 키가 없습니다.',
+    theory:'해시 함수는 데이터를 정해진 길이의 값으로 바꿉니다. SHA-256의 결과는 256비트이고 화면에서는 16진수 64자리로 표시합니다. 같은 입력은 항상 같은 값을 냅니다. 서로 다른 해시가 나오면 두 입력은 반드시 다릅니다. 반대로 길이가 한정된 해시에는 서로 다른 입력이 같은 값이 되는 경우도 있습니다. 해시값에는 원문을 열어 보는 복호화 키가 없습니다.',
     caseTitle:'다운로드 페이지의 체크섬',
     example:'배포자가 신뢰할 수 있는 경로로 원본 해시를 알려 주면, 내려받은 파일의 해시와 대조할 수 있습니다. 수업 자료를 다시 내려받거나 기기를 옮긴 뒤에도 같은 방식으로 비교할 수 있습니다.',
     transfer:'누군가 파일과 비교용 해시를 함께 바꾸었다면, 두 값이 맞는 것만으로 배포자를 확인할 수 있을까요?',
     answer:'확인할 수 없습니다. 새 파일에서 새 해시를 계산할 수도 있습니다. 배포자를 확인하려면 신뢰하는 공개키로 전자서명을 검증하는 등 별도의 근거가 필요합니다.',
-    refs:[['기술 표준 · 영어','NIST · Secure Hash Standard, FIPS 180-4','https://csrc.nist.gov/pubs/fips/180-4/upd1/final','표준 PDF의 그림 1에서 SHA-256의 결과 길이 256비트를 찾아 화면의 16진수 64자리와 비교하세요.'],['코드 예제 · 영어','MDN · SubtleCrypto.digest()','https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest','Examples에서 문자열을 바이트로 바꾸고 SHA-256 결과를 16진수로 표시하는 과정을 보세요.']],
+    refs:[['기술 표준 · 영어','NIST · Secure Hash Standard, FIPS 180-4','https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf#page=8','PDF 8쪽 그림 1에서 SHA-256의 결과 길이 256비트를 찾아 화면의 16진수 64자리와 비교하세요.'],['코드 예제 · 영어','MDN · SubtleCrypto.digest()','https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest','Examples에서 문자열을 바이트로 바꾸고 SHA-256 결과를 16진수로 표시하는 과정을 보세요.']],
   },
   sign: {
     chapter:'04 · 공개키와 전자서명',title:'이 업데이트를 누가 승인했을까?',
     question:'모두가 볼 수 있는 파일에서도 배포자의 승인을 확인할 수 있습니다.',
     specimen:'앱 업데이트 안내문',label:'개발자가 서명한 문구',sample:'음악 앱 버전 2',output:'검사할 안내문',
     task:'개발자의 서명이 맞는지 검사하세요',prompt:'먼저 원본을 검사하세요. 그런 다음 서명을 그대로 둔 채 버전 2를 3으로 바꿔 보세요.',
-    takeaway:'버전 2에 붙인 서명을 버전 3에 복사하면 검사를 통과하지 못합니다. 서명은 누가 어떤 내용을 승인했는지 확인하는 데 쓰입니다.',
+    takeaway:'버전 2에 붙인 서명을 버전 3에 복사하면 검사를 통과하지 못합니다. 어느 공개키를 개발자의 것으로 믿을 수 있는지 알면, 그 키로 개발자가 승인한 내용을 확인할 수 있습니다.',
     choices:['원본 검사하기','버전 3으로 바꿔 검사','다른 사람의 키로 검사'], hint:'공개키는 누구나 받아서 서명을 검사할 때 쓰는 열쇠입니다.',
     theory:'공개키 방식에서는 서로 짝인 두 키가 서로 다른 역할을 합니다. 전자서명에서는 개인키가 특정 데이터에 대한 서명을 만들고, 공개키는 그 서명이 맞는지 검증합니다. 공개키를 가진 사람도 서명을 검사할 수 있습니다. 여기서는 브라우저가 새 키 쌍을 만들고 ECDSA로 안내문에 실제 서명합니다.',
     caseTitle:'휴대폰이 앱 업데이트를 받을 때',
     example:'Android는 앱에 붙은 서명을 검사하고, 업데이트가 기존 앱의 서명 관계를 이어 가는지 확인합니다. 여기서 검사하는 것은 짧은 연습용 문구입니다. 실제 Android는 앱 패키지와 서명 인증서를 다룹니다. 서명한 사람을 믿을 수 있는지는 어떤 공개키를 신뢰했는지에 달려 있습니다.',
     transfer:'서명이 유효하면 앱의 내용도 숨겨질까요? 비트코인에서 공개된 거래에 서명하는 이유도 생각해 보세요.',
     answer:'서명은 승인한 데이터와 키 사이의 관계를 확인해 줍니다. 문구는 여전히 읽을 수 있습니다. 비트코인에서는 거래를 공개하면서도 필요한 키의 소유자가 지출을 승인했는지 검증할 수 있습니다.',
-    refs:[['기술 문서 · 한국어','Android 오픈소스 프로젝트 · 앱 서명','https://source.android.com/docs/security/features/apksigning?hl=ko','한국어 문서에서 앱 업데이트와 서명 키가 어떤 관계인지 확인하세요.'],['코드 예제 · 영어','MDN · SubtleCrypto.verify()','https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/verify','검증에 필요한 공개키·서명·데이터 세 가지를 찾아보세요.'],['영상과 그림 · 영어','3Blue1Brown · But how does bitcoin actually work?','https://www.3blue1brown.com/lessons/bitcoin/','영상과 그림에서 장부의 거래를 디지털 서명으로 확인하는 대목을 보세요.']]
+    refs:[['기술 문서 · 한국어','Android Developers · 앱 서명','https://developer.android.com/studio/publish/app-signing?hl=ko','문서에서 ‘앱 서명 키’를 찾아보세요. 사용자 기기에 설치되는 앱에는 어떤 키로 만든 서명이 붙을까요?'],['코드 예제 · 영어','MDN · SubtleCrypto.verify()','https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/verify','검증에 필요한 공개키·서명·데이터 세 가지를 찾아보세요.'],['영상과 그림 · 영어','3Blue1Brown · But how does bitcoin actually work?','https://www.3blue1brown.com/lessons/bitcoin/','영상과 그림에서 장부의 거래를 디지털 서명으로 확인하는 대목을 보세요.']]
   }
 };
 const lessonId = new URLSearchParams(location.search).get('lesson');

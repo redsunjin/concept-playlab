@@ -1,7 +1,7 @@
 'use strict';
 
 const txGuide = 'https://developer.bitcoin.org/devguide/transactions.html';
-const chainGuide = 'https://developer.bitcoin.org/devguide/block_chain.html';
+const confirmationsGuide = 'https://developer.bitcoin.org/devguide/payment_processing.html#verifying-payment';
 const paper = 'https://bitcoin.org/bitcoin.pdf';
 const bitcoinLessons = {
   spend: {
@@ -11,11 +11,11 @@ const bitcoinLessons = {
     task: '거래를 장부에 넣어 보세요', prompt: '사토시는 비트코인을 세는 작은 단위입니다. 먼저 한 팀에 10을 보내세요. 이어서 같은 축제비를 다른 팀에도 보내 보세요.',
     choices: ['사진부에 10 보내기', '방송부에 10 보내기', '장부 되돌리기'],
     hint: '시작 장부에는 축제비 한 건만 있습니다.',
-    theory: '사토시는 비트코인의 금액 단위입니다. 여기서 출력은 누가 몇 사토시를 다음에 쓸 수 있는지 적은 거래 항목입니다. 입력은 쓰려는 이전 출력을 가리킵니다. 축제비를 쓰면 그 항목이 미사용 목록에서 빠지고, 받은 팀이 쓸 새 출력이 생깁니다. 목록을 줄여서 UTXO라고 부릅니다.',
+    theory: '사토시는 비트코인의 금액 단위입니다. 여기서 출력은 누가 몇 사토시를 다음에 쓸 수 있는지 적은 거래 항목입니다. 입력은 쓰려는 이전 출력을 가리킵니다. 축제비를 쓰면 그 항목이 미사용 목록에서 빠지고, 받은 팀이 쓸 새 출력이 생깁니다. 아직 쓰지 않은 출력 하나를 UTXO라고 하고, 이 항목들을 모은 것이 미사용 출력 목록입니다.',
     caseTitle: '6사토시만 보내려면?', example: '10사토시짜리 출력 하나를 통째로 쓰고 사진부 앞으로 6, 내 거스름돈으로 4인 새 출력을 만들 수 있습니다. 이 예에서는 수수료를 0으로 두었습니다. 실제 거래에서는 입력 합계에서 출력 합계를 뺀 금액이 수수료가 됩니다.',
     transfer: '장부를 되돌리고 순서를 바꾸면 어느 팀이 받나요? 두 번째 팀이 받으려면 무엇이 더 필요할까요?',
     answer: '이 장부에는 먼저 넣은 팀의 출력만 남습니다. 다른 팀에도 보내려면 지출 권한이 있는 별도의 미사용 출력이 필요합니다. 실제 네트워크에서는 노드마다 거래를 본 순서가 다를 수 있어 유효한 체인에 포함된 기록을 기준으로 확인합니다.',
-    refs: [['개발자 가이드 · 영어','Bitcoin Developer Guide · Transactions',txGuide,'Introduction의 첫 그림에서 입력이 앞선 거래의 어느 출력을 가리키는지 따라가 보세요.'],['원문 · 영어 PDF','사토시 나카모토 · 비트코인 백서 (2008)',paper,'2절 Transactions에서 수신자가 앞선 소유자의 이중 지출 여부를 알아야 하는 이유를 찾아보세요.']],
+    refs: [['개발자 가이드 · 영어','Bitcoin Developer Guide · Transactions',txGuide+'#introduction','Introduction의 첫 그림에서 입력이 앞선 거래의 어느 출력을 가리키는지 따라가 보세요.'],['원문 · 영어 PDF','사토시 나카모토 · 비트코인 백서 (2008)',paper+'#page=2','PDF 2쪽의 2절 Transactions에서 수신자가 앞선 소유자의 이중 지출 여부를 알아야 하는 이유를 찾아보세요.']],
     takeaway: '준비팀이 사진부에 돈을 보내면 이제 사진부가 그 돈을 쓸 차례입니다. 장부에서 아직 쓸 수 있는 돈 한 건을 미사용 출력이라고 합니다.',
     prepare: prepareSpend
   },
@@ -37,15 +37,15 @@ const bitcoinLessons = {
   mission: {
     chapter: '07 · 종합 미션', title: '축제 장부의 검증자가 된다면?',
     question: '블록 후보에 들어온 송금 세 건을 검토하세요. 어느 거래를 담을지 근거까지 선택합니다.',
-    specimen: '거래 검토대', label: '후보 거래', sample: '', output: '검증 자료',
+    specimen: '거래 검토대', label: '지금 보는 거래', sample: '', output: '검증 자료',
     task: '판정과 근거를 고르세요', prompt: '두 줄을 확인하세요. ① 돈을 쓸 사람의 서명이 맞나요? ② 그 돈이 아직 남아 있나요? 둘 다 맞으면 승인합니다.',
     choices: ['승인 · 두 검사 통과', '거절 · 서명이 다름', '거절 · 이미 쓴 돈', '블록에 담기', '다시 도전', '다음 거래 보기'], initialEnabled:[true,true,true,false,false,false],
     hint: '서로 다른 두 검사를 모두 통과해야 합니다.',
     theory: '서명은 거래에 필요한 키의 승인을 검사하고, 미사용 출력 목록은 지금 쓸 수 있는 금액인지 확인합니다. 두 검사의 역할은 다릅니다. 이 미션은 두 검사에 집중하도록 서명 검사 결과를 미리 제공합니다. 실제 서명 검증은 4편에서 직접 실행할 수 있습니다.',
-    caseTitle: '승인과 확인은 언제 다를까?', example: '후보로 승인한 거래는 아직 블록 밖에 있습니다. 유효한 블록이 채택된 체인에 들어가야 첫 확인을 얻습니다. 이후 그 위에 블록 하나가 더 쌓이면 확인 수는 2가 됩니다. 여기서는 한 장부만 쓰고 수수료와 네트워크 경쟁은 생략합니다.',
+    caseTitle: '승인과 확인은 언제 다를까?', example: '후보로 승인한 거래는 아직 블록 밖에 있습니다. 유효한 블록이 채택된 체인에 들어가야 첫 확인을 얻습니다. 이후 그 위에 블록 하나가 더 쌓이면 확인 수는 2가 됩니다. 체인이 바뀌어 그 거래가 빠지면 확인 수도 달라질 수 있습니다. 여기서는 한 장부만 쓰고 수수료와 네트워크 경쟁은 생략합니다.',
     transfer: '서명이 맞고 아직 쓰지 않은 출력을 가리키는 거래가 도착했습니다. 그것만으로 이미 1회 확인되었다고 말할 수 있을까요?',
     answer: '아직은 후보입니다. 채택된 체인의 블록에 실제로 포함됐는지도 확인해야 합니다. 5편의 출력 목록과 6편의 블록 연결이 이 지점에서 만납니다.',
-    refs: [['개발자 가이드 · 영어','Bitcoin Developer Guide · Transactions',txGuide,'거래 그림에서 입력이 가리키는 출력과 그 출력을 쓸 조건을 찾아보세요.'],['개발자 가이드 · 영어','Bitcoin Developer Guide · Block Chain',chainGuide,'Introduction에서 블록이 어떤 순서로 연결되고 각 노드가 무엇을 검증하는지 살펴보세요.']],
+    refs: [['개발자 가이드 · 영어','Bitcoin Developer Guide · Transactions',txGuide,'거래 그림에서 입력이 가리키는 출력과 그 출력을 쓸 조건을 찾아보세요.'],['개발자 가이드 · 영어','Bitcoin Developer Guide · Payment Processing',confirmationsGuide,'Verifying Payment의 0 confirmations와 1 confirmation을 비교하세요. 두 설명 사이에서 거래에 어떤 일이 생겼나요?']],
     takeaway: '거래를 승인하려면 서명이 맞고 돈도 남아 있어야 합니다. 이 연습 장부에서는 승인한 거래를 블록에 담으면 첫 확인을 얻습니다.',
     prepare: prepareMission
   }
@@ -118,7 +118,8 @@ function prepareMission() {
   let current=0, firstTry=0, missed=false, confirmed=false, reviewed=false;
   function display() {
     const item=cases[current];
-    el('sample').textContent=item ? (current+1)+'/3 · '+item.name : '블록 후보 · 마이크 대여비 1건';
+    const stage=confirmed ? '블록에 담긴 거래' : '블록 후보';
+    el('sample').textContent=item ? (current+1)+'/3 · '+item.name : stage+' · 마이크 대여비 1건';
     return item ? item.evidence : confirmed ? '블록에 포함 · 1회 확인 / 대여비 사용 완료' : '후보에만 포함 · 0회 확인 / 아직 블록 밖';
   }
   el('output').textContent=display();
