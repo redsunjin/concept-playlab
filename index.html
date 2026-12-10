@@ -17,8 +17,21 @@
 <div class="legend"><span><i></i>바깥쪽 · 원문</span><span><i></i>안쪽 · 암호문</span></div>
 </section>
 <section class="controls" aria-label="실험 조작">
-<nav aria-label="실험 선택"><button id="explore" aria-pressed="true">원리 실험</button><button id="quiz" aria-pressed="false">해독 미션</button></nav>
-<section id="exploration"><h2>키를 바꿔 보세요</h2><p>키는 글자를 옮기는 칸 수입니다. 회전판과 암호문이 함께 바뀝니다.</p>
+<nav aria-label="실험 선택"><button id="guide" aria-pressed="true">따라 해보기</button><button id="explore" aria-pressed="false">원리 실험</button><button id="quiz" aria-pressed="false">해독 미션</button></nav>
+<section id="guided">
+<h2>한 칸 돌리면?</h2>
+<p>바깥쪽 A와 마주 보는 안쪽 글자를 관찰하세요.</p>
+<div class="readout"><div><small>바깥쪽 원문</small><b id="guide-plain">A</b></div><span aria-hidden="true">→</span><div><small>안쪽 암호문</small><b id="guide-letter">A</b></div></div>
+<button class="action" id="step">한 칸 돌리기 →</button>
+<div id="prediction" hidden>
+<p>A가 B로 바뀌었습니다. 이때 이동한 칸 수 1이 ‘키’입니다.</p>
+<fieldset><legend>같은 키로 Z를 옮기면?</legend><div id="answers">
+<button type="button">Y</button><button type="button">Z</button><button type="button">A</button>
+</div></fieldset></div>
+<p id="guide-feedback" role="status"></p>
+<button class="action" id="continue" hidden>단어 전체로 실험하기 →</button>
+</section>
+<section id="exploration" hidden><h2>키를 바꿔 보세요</h2><p>키는 글자를 옮기는 칸 수입니다. 회전판과 암호문이 함께 바뀝니다.</p>
 <div class="readout"><div><small>원문</small><b>SIGNAL</b></div><span aria-hidden="true">→</span><div><small>암호문</small><b id="cipher"></b></div></div>
 <div class="slider-label"><label for="shift">이동할 칸 수</label><output id="amount" for="shift"></output></div>
 <div class="slider-row"><button id="less" aria-label="한 칸 줄이기">−</button><input type="range" id="shift" min="0" max="25" value="3"><button id="more" aria-label="한 칸 늘리기">+</button></div>

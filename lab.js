@@ -49,6 +49,8 @@ function updateExperiment() {
   drawWheel(key,'S');
 }
 function setMode(quiz) {
+  byId('guided').hidden = true;
+  byId('guide').setAttribute('aria-pressed','false');
   byId('exploration').hidden = quiz;
   byId('challenge').hidden = !quiz;
   byId('explore').setAttribute('aria-pressed',String(!quiz));
@@ -100,4 +102,43 @@ byId('next').onclick = () => {
   setMode(round!==0);
   (round ? byId('choices').firstElementChild : byId('explore')).focus();
 };
-updateExperiment();
+function startGuide() {
+  byId('guided').hidden = false;
+  byId('exploration').hidden = byId('challenge').hidden = true;
+  for (const id of ['guide','explore','quiz']) byId(id).setAttribute('aria-pressed',String(id==='guide'));
+  byId('guide-plain').textContent = 'A';
+  byId('guide-letter').textContent = 'A';
+  byId('step').hidden = false;
+  byId('prediction').hidden = byId('continue').hidden = true;
+  byId('guide-feedback').textContent = '';
+  for (const answer of byId('answers').children) answer.disabled = false;
+  drawWheel(0,'A');
+}
+byId('guide').onclick = startGuide;
+byId('step').onclick = () => {
+  drawWheel(1,'A');
+  byId('guide-letter').textContent = turn('A',1);
+  byId('step').hidden = true;
+  byId('prediction').hidden = false;
+  byId('answers').firstElementChild.focus();
+};
+for (const answer of byId('answers').children) answer.onclick = () => {
+  const selected = answer.textContent;
+  const solvedGuide = selected === turn('Z',1);
+  byId('guide-feedback').textContent = solvedGuide
+    ? 'Z 다음은 다시 A입니다. 같은 키를 쓰면 모든 글자가 한 칸씩 이동합니다.'
+    : selected==='Y' ? 'Y는 Z에서 한 칸 뒤로 간 결과입니다. 앞으로 한 칸 가 보세요.' : 'Z 그대로라면 키가 0입니다. 알파벳을 원으로 이어 보세요.';
+  if (solvedGuide) {
+    drawWheel(1,'Z');
+    byId('guide-plain').textContent = 'Z';
+    byId('guide-letter').textContent = turn('Z',1);
+    for (const choice of byId('answers').children) choice.disabled = choice !== answer;
+    byId('continue').hidden = false;
+  }
+};
+byId('continue').onclick = () => {
+  byId('shift').value = 1;
+  setMode(false);
+  byId('shift').focus();
+};
+startGuide();
