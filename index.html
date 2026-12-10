@@ -22,26 +22,24 @@
 <h2>한 칸 돌리면?</h2>
 <p>바깥쪽 A와 마주 보는 안쪽 글자를 관찰하세요.</p>
 <div class="readout"><div><small>바깥쪽 원문</small><b id="guide-plain">A</b></div><span aria-hidden="true">→</span><div><small>안쪽 암호문</small><b id="guide-letter">A</b></div></div>
-<button class="action" id="step">한 칸 돌리기 →</button>
-<div id="prediction" hidden>
-<p>A가 B로 바뀌었습니다. 이때 이동한 칸 수 1이 ‘키’입니다.</p>
-<fieldset><legend>같은 키로 Z를 옮기면?</legend><div id="answers">
-<button type="button">Y</button><button type="button">Z</button><button type="button">A</button>
-</div></fieldset></div>
-<p id="guide-feedback" role="status"></p>
-<button class="action" id="continue" hidden>단어 전체로 실험하기 →</button>
+<fieldset><legend>한 칸 돌린 뒤, Z의 결과를 고르세요</legend>
+<div class="guide-row"><button id="step">한 칸 돌리기 →</button><div id="answers">
+<button type="button" disabled>Y</button><button type="button" disabled>Z</button><button type="button" disabled>A</button>
+</div></div></fieldset>
+<p class="observation" id="guide-feedback" role="status"></p>
+<button class="action" id="continue" disabled>단어 전체로 실험하기 →</button>
 </section>
 <section id="exploration" hidden><h2>키를 바꿔 보세요</h2><p>키는 글자를 옮기는 칸 수입니다. 회전판과 암호문이 함께 바뀝니다.</p>
 <div class="readout"><div><small>원문</small><b>SIGNAL</b></div><span aria-hidden="true">→</span><div><small>암호문</small><b id="cipher"></b></div></div>
-<div class="slider-label"><label for="shift">이동할 칸 수</label><output id="amount" for="shift"></output></div>
+<div><div class="slider-label"><label for="shift">이동할 칸 수</label><output id="amount" for="shift"></output></div>
 <div class="slider-row"><button id="less" aria-label="한 칸 줄이기">−</button><input type="range" id="shift" min="0" max="25" value="3"><button id="more" aria-label="한 칸 늘리기">+</button></div>
-<p id="observation" class="observation" aria-live="polite"></p>
+</div><p id="observation" class="observation" aria-live="polite"></p>
 <button class="action" id="start-quiz">해독 미션 시작 <span aria-hidden="true">→</span></button></section>
 <section id="challenge" hidden><h2 id="question"></h2><p>송신자가 사용한 키를 예측하고 확인하세요.</p>
 <div class="readout"><div><small>송신 원문</small><b id="plain"></b></div><span aria-hidden="true">→</span><div><small>수신한 암호문</small><b id="coded"></b></div></div>
 <fieldset><legend>몇 칸 이동했을까?</legend><div id="choices"></div></fieldset>
 <p class="observation" id="feedback" role="status"></p>
-<button class="action" id="next" hidden>다음 신호 <span aria-hidden="true">→</span></button></section>
+<button class="action" id="next" disabled>다음 신호 <span aria-hidden="true">→</span></button></section>
 </section></div>
 <details><summary>수학으로 보기 <span>나머지 연산</span></summary><p>A부터 Z까지 0부터 25를 붙입니다. 원래 번호를 x, 키를 k라고 하면 암호문의 번호는 <code>(x + k) mod 26</code>입니다. mod 26은 26으로 나눈 나머지를 뜻합니다. 예를 들어 Z(25)를 3칸 옮기면 28의 나머지인 2, 즉 C가 됩니다. 복호화할 때는 같은 키만큼 반대로 움직입니다.</p></details>
 <details><summary>이 암호는 얼마나 안전할까?</summary><p>서로 다른 이동량은 그대로 두는 0을 포함해 26가지뿐입니다. 이 실험은 암호화와 복호화의 관계를 보여 주는 고전 암호입니다. 현대 암호는 다른 알고리즘과 훨씬 큰 키 공간을 사용합니다.</p><p><a href="https://cs50.harvard.edu/x/2025/psets/2/caesar/">하버드 CS50의 시저 암호 예제 ↗</a></p></details>

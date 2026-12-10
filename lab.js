@@ -64,7 +64,8 @@ function startRound() {
   byId('plain').textContent = data.word;
   byId('coded').textContent = transform(data.word,data.key);
   byId('feedback').textContent = '첫 글자부터 비교해 보세요. Z 다음은 A입니다.';
-  byId('next').hidden = true;
+  byId('next').disabled = true;
+  byId('next').textContent = round===challenges.length-1 ? '실험으로 돌아가기' : '다음 신호 →';
   byId('choices').replaceChildren(...data.choices.map(value => {
     const button = document.createElement('button');
     button.textContent = value+'칸';
@@ -85,8 +86,7 @@ function checkPrediction(value,button) {
   byId('feedback').textContent = coded+'를 '+value+'칸 되돌리면 '+decoded+'입니다. '+(solved ? '원문과 일치합니다.' : '원문과 비교하고 다시 선택하세요.');
   if (solved) {
     for (const choice of byId('choices').children) choice.disabled = choice!==button;
-    byId('next').hidden = false;
-    byId('next').textContent = round===challenges.length-1 ? '실험으로 돌아가기' : '다음 신호 →';
+    byId('next').disabled = false;
   }
 }
 byId('shift').oninput = updateExperiment;
@@ -108,23 +108,28 @@ function startGuide() {
   for (const id of ['guide','explore','quiz']) byId(id).setAttribute('aria-pressed',String(id==='guide'));
   byId('guide-plain').textContent = 'A';
   byId('guide-letter').textContent = 'A';
-  byId('step').hidden = false;
-  byId('prediction').hidden = byId('continue').hidden = true;
-  byId('guide-feedback').textContent = '';
-  for (const answer of byId('answers').children) answer.disabled = false;
+  byId('step').disabled = false;
+  byId('continue').disabled = true;
+  byId('guide-feedback').textContent = '먼저 한 칸 돌리기를 누르세요.';
+  for (const answer of byId('answers').children) {
+    answer.disabled = true;
+    answer.setAttribute('aria-pressed','false');
+  }
   drawWheel(0,'A');
 }
 byId('guide').onclick = startGuide;
 byId('step').onclick = () => {
   drawWheel(1,'A');
   byId('guide-letter').textContent = turn('A',1);
-  byId('step').hidden = true;
-  byId('prediction').hidden = false;
-  byId('answers').firstElementChild.focus();
+  byId('step').disabled = true;
+  for (const answer of byId('answers').children) answer.disabled = false;
+  byId('guide-feedback').textContent = 'A가 B로 바뀌었습니다. 같은 키로 Z를 옮긴 결과를 고르세요.';
+  byId('answers').firstElementChild.focus({preventScroll:true});
 };
 for (const answer of byId('answers').children) answer.onclick = () => {
   const selected = answer.textContent;
   const solvedGuide = selected === turn('Z',1);
+  for (const choice of byId('answers').children) choice.setAttribute('aria-pressed',String(choice===answer));
   byId('guide-feedback').textContent = solvedGuide
     ? 'Z 다음은 다시 A입니다. 같은 키를 쓰면 모든 글자가 한 칸씩 이동합니다.'
     : selected==='Y' ? 'Y는 Z에서 한 칸 뒤로 간 결과입니다. 앞으로 한 칸 가 보세요.' : 'Z 그대로라면 키가 0입니다. 알파벳을 원으로 이어 보세요.';
@@ -133,7 +138,7 @@ for (const answer of byId('answers').children) answer.onclick = () => {
     byId('guide-plain').textContent = 'Z';
     byId('guide-letter').textContent = turn('Z',1);
     for (const choice of byId('answers').children) choice.disabled = choice !== answer;
-    byId('continue').hidden = false;
+    byId('continue').disabled = false;
   }
 };
 byId('continue').onclick = () => {
