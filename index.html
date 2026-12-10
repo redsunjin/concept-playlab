@@ -13,16 +13,16 @@
 <div class="intro"><p class="kicker">실험 01 &nbsp;/&nbsp; 시저 암호</p><h1>암호의 회전판</h1><p>글자를 몇 칸 옮기면 메시지가 어떻게 달라질까?</p></div>
 <div class="lab">
 <section class="instrument" aria-labelledby="wheel-title"><div class="instrument-head"><h2 id="wheel-title">알파벳 회전판</h2><span id="indicator">KEY +03</span></div>
-<svg id="wheel" viewBox="0 0 320 320" aria-hidden="true"></svg>
+<button id="wheel-turn" type="button" aria-label="회전판 한 칸 돌리기"><svg id="wheel" viewBox="0 0 320 320" aria-hidden="true"></svg></button>
 <div class="legend"><span><i></i>바깥쪽 · 원문</span><span><i></i>안쪽 · 암호문</span></div>
 </section>
 <section class="controls" aria-label="실험 조작">
 <nav aria-label="실험 선택"><button id="guide" aria-pressed="true">따라 해보기</button><button id="explore" aria-pressed="false">원리 실험</button><button id="quiz" aria-pressed="false">해독 미션</button></nav>
 <section id="guided">
 <h2>한 칸 돌리면?</h2>
-<p>바깥쪽 A와 마주 보는 안쪽 글자를 관찰하세요.</p>
+<p>회전판을 누르고 A의 짝이 어떻게 바뀌는지 보세요.</p>
 <div class="readout"><div><small>바깥쪽 원문</small><b id="guide-plain">A</b></div><span aria-hidden="true">→</span><div><small>안쪽 암호문</small><b id="guide-letter">A</b></div></div>
-<fieldset><legend>한 칸 돌린 뒤, Z의 결과를 고르세요</legend>
+<fieldset><legend>① 한 칸 돌리기　② Z의 짝 고르기</legend>
 <div class="guide-row"><button id="step">한 칸 돌리기 →</button><div id="answers">
 <button type="button" disabled>Y</button><button type="button" disabled>Z</button><button type="button" disabled>A</button>
 </div></div></fieldset>

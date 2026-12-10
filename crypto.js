@@ -3,10 +3,11 @@ const lessons = {
   ...bitcoinLessons,
   keys: {
     chapter:'02 · 대칭키 암호', title:'누가 메시지를 읽을 수 있을까?',
-    question:'같은 암호문을 받아도 열쇠가 다르면 결과가 달라집니다.',
-    specimen:'메신저의 메시지', label:'보낼 내용', sample:'연습실에서 4시에 만나.', output:'전송할 암호문 · 앞 12바이트',
-    task:'복호화할 열쇠를 고르세요', prompt:'중계 서버도 암호문을 받았습니다. 서버의 다른 키로 열면 어떻게 될까요?',
-    choices:['수신자의 공유 키','서버의 다른 키'],
+    question:'친구에게 보낸 쪽지가 서버를 거쳐 갑니다. 누가 약속 시간을 읽을 수 있을까요?',
+    specimen:'메신저의 메시지', label:'보낼 내용', sample:'연습실에서 4시에 만나.', output:'선택한 사람이 보는 화면',
+    task:'두 사람이 같은 쪽지를 열어 봅니다', prompt:'먼저 친구의 열쇠로 열어 보세요. 그다음 쪽지를 전달한 서버에서도 열어 보세요.',
+    takeaway:'친구와 보낸 사람이 같은 열쇠를 쓰면 쪽지가 열립니다. 같은 비밀 열쇠로 잠그고 여는 방식을 대칭키 암호라고 합니다.',
+    choices:['친구의 열쇠로 열기','서버의 열쇠로 열기'], hint:'친구는 보낸 사람과 같은 비밀 열쇠를 가지고 있습니다.',
     theory:'암호화는 원문과 키로 암호문을 만드는 계산입니다. 대칭키 방식에서는 보내는 쪽과 받는 쪽이 같은 비밀 키를 사용합니다. 여기서는 브라우저가 만든 AES 키로 메시지를 잠그고, 선택한 키로 실제 복호화를 시도합니다. AES-GCM은 내용이 바뀌었는지도 함께 검사합니다.',
     caseTitle:'메신저와 웹사이트는 어디에서 열릴까?',
     example:'Signal의 종단간 암호화에서는 대화 참여자의 기기에서 내용을 읽습니다. 일반적인 HTTPS 웹 폼에서는 연결의 양 끝이 브라우저와 웹 서버이므로 서버가 제출 내용을 처리할 수 있습니다. 이 실험은 미리 공유한 키로 내용을 여는 부분만 보여 줍니다. 실제 서비스는 키를 안전하게 합의하는 절차도 갖춥니다.',
@@ -20,9 +21,10 @@ const lessons = {
   hash: {
     chapter:'03 · 해시 함수',title:'파일 한 글자가 바뀌었다면?',
     question:'과학 동아리의 온도 기록을 내려받았습니다. 원본과 같은지 어떻게 확인할까요?',
-    specimen:'온도 기록 파일',label:'원본 텍스트',sample:'기온 21도',output:'선택한 파일의 SHA-256 · 전체 64자리',
-    task:'비교할 파일을 고르세요',prompt:'먼저 원본을 보고 숫자 하나를 바꿔 보세요. 다시 원본으로 돌아오면 같은 지문이 나올까요?',
-    choices:['원본 · 21도','수정본 · 22도'],
+    specimen:'온도 기록 파일',label:'지금 검사하는 기록',sample:'기온 21도',output:'선택한 파일의 SHA-256 · 전체 64자리',
+    task:'온도를 1도 바꿔 보세요',prompt:'파일로 계산한 비교용 값을 여기서는 지문이라고 부릅니다. 기록을 되돌리면 지문도 돌아올까요?',
+    takeaway:'기록이 달라지면 지문을 비교해 알아챌 수 있습니다. 두 지문이 다르면 파일 내용도 다릅니다. 이렇게 계산한 지문이 해시값입니다.',
+    choices:['21도로 되돌리기','22도로 바꾸기'], hint:'지금은 원본입니다. 22도로 바꾸고 두 지문을 비교하세요.',
     theory:'해시 함수는 데이터를 정해진 길이의 값으로 바꿉니다. SHA-256의 결과는 256비트이고 화면에서는 16진수 64자리로 표시합니다. 같은 입력은 항상 같은 값을 냅니다. 서로 다른 해시가 나오면 두 입력은 반드시 다릅니다. 해시값에는 원문을 열어 보는 복호화 키가 없습니다.',
     caseTitle:'다운로드 페이지의 체크섬',
     example:'배포자가 신뢰할 수 있는 경로로 원본 해시를 알려 주면, 내려받은 파일의 해시와 대조할 수 있습니다. 수업 자료를 다시 내려받거나 기기를 옮긴 뒤에도 같은 방식으로 비교할 수 있습니다.',
@@ -34,8 +36,9 @@ const lessons = {
     chapter:'04 · 공개키와 전자서명',title:'이 업데이트를 누가 승인했을까?',
     question:'모두가 볼 수 있는 파일에서도 배포자의 승인을 확인할 수 있습니다.',
     specimen:'앱 업데이트 안내문',label:'개발자가 서명한 문구',sample:'음악 앱 버전 2',output:'검사할 안내문',
-    task:'검증 조건을 고르세요',prompt:'서명은 그대로 두고 문구 또는 검증용 공개키를 바꾸면 어떤 결과가 나올까요?',
-    choices:['원본 문구','버전 번호 변경','다른 공개키'],
+    task:'개발자의 서명이 맞는지 검사하세요',prompt:'먼저 원본을 검사하세요. 그런 다음 서명을 그대로 둔 채 버전 2를 3으로 바꿔 보세요.',
+    takeaway:'버전 2에 붙인 서명을 버전 3에 복사하면 검사를 통과하지 못합니다. 서명은 누가 어떤 내용을 승인했는지 확인하는 데 쓰입니다.',
+    choices:['원본 검사하기','버전 3으로 바꿔 검사','다른 사람의 키로 검사'], hint:'공개키는 누구나 받아서 서명을 검사할 때 쓰는 열쇠입니다.',
     theory:'공개키 방식에서는 서로 짝인 두 키가 서로 다른 역할을 합니다. 전자서명에서는 개인키가 특정 데이터에 대한 서명을 만들고, 공개키는 그 서명이 맞는지 검증합니다. 공개키를 가진 사람도 서명을 검사할 수 있습니다. 여기서는 브라우저가 새 키 쌍을 만들고 ECDSA로 안내문에 실제 서명합니다.',
     caseTitle:'휴대폰이 앱 업데이트를 받을 때',
     example:'Android는 앱에 붙은 서명을 검사하고, 업데이트가 기존 앱의 서명 관계를 이어 가는지 확인합니다. 여기서 검사하는 것은 짧은 연습용 문구입니다. 실제 Android는 앱 패키지와 서명 인증서를 다룹니다. 서명한 사람을 믿을 수 있는지는 어떤 공개키를 신뢰했는지에 달려 있습니다.',
@@ -60,14 +63,21 @@ async function prepareExperiment() {
     const [shared,other] = await Promise.all([newKey(),newKey()]);
     const params = {name:'AES-GCM',iv:crypto.getRandomValues(new Uint8Array(12))};
     const encrypted = await api.encrypt(params,shared,bytes(lesson.sample));
-    el('output').textContent = hex(encrypted).slice(0,24)+'…';
+    const details=document.createElement('details');
+    const label=document.createElement('summary');
+    label.textContent='전달되는 암호문 보기';
+    const ciphertext=document.createElement('code');
+    ciphertext.textContent=hex(encrypted);
+    details.append(label,ciphertext);
+    el('output').parentElement.after(details);
+    el('output').textContent='열쇠를 선택하면 받은 쪽지가 열립니다.';
     return async i => {
       try {
         const clear = await api.decrypt(params,i===0?shared:other,encrypted);
-        return '복호화 성공 · '+new TextDecoder().decode(clear);
+        return {output:'친구 화면 · '+new TextDecoder().decode(clear),result:'복호화 성공 · 친구는 같은 비밀 열쇠로 약속 시간을 읽었어요. 서버의 열쇠로도 시험해 보세요.'};
       } catch(error) {
         if (error.name !== 'OperationError') throw error;
-        return '복호화 실패 · 다른 키로는 이 암호문을 열 수 없습니다.';
+        return {output:'서버 화면 · 잠긴 쪽지',result:'복호화 실패 · 서버는 쪽지를 전달했지만 약속 시간은 읽을 수 없어요. 친구와 다른 열쇠를 썼기 때문입니다.'};
       }
     };
   }
@@ -84,8 +94,10 @@ async function prepareExperiment() {
     el('output').parentElement.before(baseline);
     el('output').textContent = reference;
     return async i => {
-      const actual = await digest(i===0?lesson.sample:'기온 22도');
-      return {output:actual,result:actual===reference?'원본 지문과 일치합니다. 같은 입력으로 같은 값을 얻었습니다.':'원본 지문과 다릅니다. 같은 자리의 글자를 비교해 보세요. 여러 자리가 바뀌어도 길이는 64자리입니다.'};
+      const sample = i===0 ? lesson.sample : '기온 22도';
+      const actual = await digest(sample);
+      const changed = [...actual].filter((digit,index)=>digit!==reference[index]).length;
+      return {sample,output:actual,result:actual===reference?'원본 지문과 일치합니다. 같은 입력으로 같은 값을 얻었습니다.':'원본 지문과 다릅니다. 숫자 하나를 고쳤는데 64자리 중 '+changed+'자리가 달라졌습니다. 21도로 되돌려 보세요.'};
     };
   }
   const newPair = () => api.generateKey({name:'ECDSA',namedCurve:'P-256'},false,['sign','verify']);
@@ -96,12 +108,12 @@ async function prepareExperiment() {
   return async i => {
     const documentText = i===1?'음악 앱 버전 3':lesson.sample;
     const verified = await api.verify(algorithm,i===2?other.publicKey:author.publicKey,signature,bytes(documentText));
-    return {output:documentText,result:verified?'서명 유효 · 개발자가 서명한 문구와 공개키가 일치합니다.':i===1?'서명 불일치 · 버전 3은 이 서명이 승인한 문구가 아닙니다.':'서명 불일치 · 같은 문구라도 짝이 다른 공개키로는 검증에 실패합니다.'};
+    return {output:documentText+' · '+(i===2?'다른 사람의 공개키':'개발자의 공개키'),result:verified?'서명 유효 · 버전 2에 붙은 서명을 개발자의 공개키로 확인했습니다.':i===1?'서명 불일치 · 버전 3은 이 서명이 승인한 문구가 아닙니다.':'서명 불일치 · 같은 문구라도 짝이 다른 공개키로는 검증에 실패합니다.'};
   };
 }
 async function start() {
   document.title=lesson.title+' · 개념 플레이랩';
-  for (const [name,value] of Object.entries({chapter:lesson.chapter,title:lesson.title,question:lesson.question,specimen:lesson.specimen,'sample-label':lesson.label,sample:lesson.sample,'output-label':lesson.output,task:lesson.task,prompt:lesson.prompt,theory:lesson.theory,'case-title':lesson.caseTitle,case:lesson.example,transfer:lesson.transfer,answer:lesson.answer})) el(name).textContent=value;
+  for (const [name,value] of Object.entries({chapter:lesson.chapter,title:lesson.title,question:lesson.question,specimen:lesson.specimen,'sample-label':lesson.label,sample:lesson.sample,'output-label':lesson.output,task:lesson.task,prompt:lesson.prompt,takeaway:lesson.takeaway,theory:lesson.theory,'case-title':lesson.caseTitle,case:lesson.example,transfer:lesson.transfer,answer:lesson.answer})) el(name).textContent=value;
   for (const [format,title,url,guide] of lesson.refs) {
     const li=document.createElement('li'),a=document.createElement('a'),p=document.createElement('p');
     const info=document.createElement('div'),type=document.createElement('small'),heading=document.createElement('h3');
@@ -114,15 +126,31 @@ async function start() {
     el('result').textContent=lesson.hint || '조건을 선택하면 계산 결과가 여기에 표시됩니다.';
     for (const [i,label] of lesson.choices.entries()) {
       const button=document.createElement('button');
-      button.textContent=label;button.setAttribute('aria-pressed','false');
+      button.textContent=label;
+      button.disabled=lesson.initialEnabled?.[i]===false;
+      const isChoice=!['spend','chain','mission'].includes(id);
+      if(isChoice) button.setAttribute('aria-pressed','false');
       button.onclick=async()=>{
         const request=++latest;
-        for (const choice of el('options').children) choice.setAttribute('aria-pressed',String(choice===button));
+        if(isChoice) for (const choice of el('options').children) choice.setAttribute('aria-pressed',String(choice===button));
         try {
           const value=await run(i);
           if(request!==latest)return;
-          if(typeof value==='string') el('result').textContent=value;
-          else {el('output').textContent=value.output;el('result').textContent=value.result;}
+          el('output').textContent=value.output;
+          if(value.sample) el('sample').textContent=value.sample;
+          el('result').textContent=value.result;
+          if(value.enabled) {
+            const buttons=Array.from(el('options').children);
+            const hadFocus=document.activeElement===button;
+            buttons.forEach((control,index)=>{
+              control.disabled=!value.enabled[index];
+              control.textContent=value.labels?.[index] || lesson.choices[index];
+            });
+            if(hadFocus && button.disabled) {
+              const next=id==='mission' && value.enabled[5] ? buttons[5] : buttons.find(control=>!control.disabled);
+              next?.focus({preventScroll:true});
+            }
+          }
         } catch {if(request===latest) el('result').textContent='계산을 마치지 못했습니다. 다시 선택해 주세요.';}
       };
       el('options').append(button);

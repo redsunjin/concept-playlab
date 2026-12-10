@@ -78,3 +78,11 @@ a{color:var(--blue)}[hidden]{display:none!important}
 #answers button[aria-pressed=true]{border-color:var(--blue);background:#eef2ff;color:var(--blue)}
 #step{color:var(--blue);padding-inline:8px}
 @media(max-width:360px){#step{font-size:14px;padding-inline:5px}.guide-row,#answers{gap:3px}}
+
+.modern .sample code {white-space:pre-line}
+
+#wheel-turn {display:block;width:100%;padding:0;background:transparent;border:0;color:inherit}
+#wheel-turn:disabled {opacity:1}
+#wheel-turn:enabled:hover #wheel {filter:brightness(1.12)}
+.modern .instrument details {color:inherit;border-color:#577370;margin:0}
+.modern .instrument details code {display:block;white-space:normal;overflow-wrap:anywhere;padding-bottom:12px;color:var(--mint)}

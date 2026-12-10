@@ -49,6 +49,7 @@ function updateExperiment() {
   drawWheel(key,'S');
 }
 function setMode(quiz) {
+  byId('wheel-turn').disabled = true;
   byId('guided').hidden = true;
   byId('guide').setAttribute('aria-pressed','false');
   byId('exploration').hidden = quiz;
@@ -108,9 +109,10 @@ function startGuide() {
   for (const id of ['guide','explore','quiz']) byId(id).setAttribute('aria-pressed',String(id==='guide'));
   byId('guide-plain').textContent = 'A';
   byId('guide-letter').textContent = 'A';
+  byId('wheel-turn').disabled = false;
   byId('step').disabled = false;
   byId('continue').disabled = true;
-  byId('guide-feedback').textContent = '먼저 한 칸 돌리기를 누르세요.';
+  byId('guide-feedback').textContent = '지금은 A와 A가 마주 봅니다. 한 칸 돌려 보세요.';
   for (const answer of byId('answers').children) {
     answer.disabled = true;
     answer.setAttribute('aria-pressed','false');
@@ -121,11 +123,13 @@ byId('guide').onclick = startGuide;
 byId('step').onclick = () => {
   drawWheel(1,'A');
   byId('guide-letter').textContent = turn('A',1);
+  byId('wheel-turn').disabled = true;
   byId('step').disabled = true;
   for (const answer of byId('answers').children) answer.disabled = false;
-  byId('guide-feedback').textContent = 'A가 B로 바뀌었습니다. 같은 키로 Z를 옮긴 결과를 고르세요.';
+  byId('guide-feedback').textContent = 'A 다음은 B입니다. 같은 방향으로 Z 다음에 올 글자를 고르세요.';
   byId('answers').firstElementChild.focus({preventScroll:true});
 };
+byId('wheel-turn').onclick = () => byId('step').click();
 for (const answer of byId('answers').children) answer.onclick = () => {
   const selected = answer.textContent;
   const solvedGuide = selected === turn('Z',1);
