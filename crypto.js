@@ -12,10 +12,9 @@ const lessons = {
     transfer:'같은 “암호화된 연결”인데, 웹사이트는 왜 내가 입력한 검색어를 읽을 수 있을까요?',
     answer:'검색 서비스가 연결의 수신자이기 때문입니다. 어디까지 비밀이 유지되는지 판단하려면 누가 복호화 키를 가지고 있는지 먼저 살펴보세요.',
     refs:[
-      ['Signal · 안심하고 공유하세요','https://signal.org/ko/','한국어 안내에서 대화 내용이 보호되는 범위를 확인하세요.'],
-      ['IETF · TLS 1.3, RFC 8446 (2018)','https://www.rfc-editor.org/rfc/rfc8446.html#section-1.2','1.2절에서 핸드셰이크와 이후 기록 보호가 맡는 일을 비교하세요.'],
-      ['NIST · AES, FIPS 197','https://csrc.nist.gov/pubs/fips/197/final','초록에서 하나의 비밀 키를 사용하는 블록 암호와 키 길이를 확인하세요.']],
-    next:['파일의 지문 비교하기 →','hash']
+      ['서비스 안내 · 한국어','Signal · 안심하고 공유하세요','https://signal.org/ko/','한국어 안내에서 대화 내용이 보호되는 범위를 확인하세요.'],
+      ['기술 표준 · 영어','IETF · TLS 1.3, RFC 8446 (2018)','https://www.rfc-editor.org/rfc/rfc8446.html#section-1.2','1.2절에서 핸드셰이크와 이후 기록 보호가 맡는 일을 비교하세요.'],
+      ['기술 표준 · 영어','NIST · AES, FIPS 197','https://csrc.nist.gov/pubs/fips/197/final','초록에서 하나의 비밀 키를 사용하는 블록 암호와 키 길이를 확인하세요.']],
   },
   hash: {
     chapter:'03 · 해시 함수',title:'파일 한 글자가 바뀌었다면?',
@@ -28,8 +27,7 @@ const lessons = {
     example:'배포자가 신뢰할 수 있는 경로로 원본 해시를 알려 주면, 내려받은 파일의 해시와 대조할 수 있습니다. 수업 자료를 다시 내려받거나 기기를 옮긴 뒤에도 같은 방식으로 비교할 수 있습니다.',
     transfer:'누군가 파일과 비교용 해시를 함께 바꾸었다면, 두 값이 맞는 것만으로 배포자를 확인할 수 있을까요?',
     answer:'확인할 수 없습니다. 새 파일에서 새 해시를 계산할 수도 있습니다. 배포자를 확인하려면 신뢰하는 공개키로 전자서명을 검증하는 등 별도의 근거가 필요합니다.',
-    refs:[['MDN · SubtleCrypto.digest()','https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest','Examples에서 문자열을 바이트로 바꾸고 SHA-256 결과를 16진수로 표시하는 과정을 보세요.']],
-    next:['공개키로 서명 확인하기 →','sign']
+    refs:[['코드 예제 · 영어','MDN · SubtleCrypto.digest()','https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest','Examples에서 문자열을 바이트로 바꾸고 SHA-256 결과를 16진수로 표시하는 과정을 보세요.']],
   },
   sign: {
     chapter:'04 · 공개키와 전자서명',title:'이 업데이트를 누가 승인했을까?',
@@ -42,7 +40,7 @@ const lessons = {
     example:'Android는 앱에 붙은 서명을 검사하고, 업데이트가 기존 앱의 서명 관계를 이어 가는지 확인합니다. 여기서 검사하는 것은 짧은 연습용 문구입니다. 실제 Android는 앱 패키지와 서명 인증서를 다룹니다. 서명한 사람을 믿을 수 있는지는 어떤 공개키를 신뢰했는지에 달려 있습니다.',
     transfer:'서명이 유효하면 앱의 내용도 숨겨질까요? 비트코인에서 공개된 거래에 서명하는 이유도 생각해 보세요.',
     answer:'서명은 승인한 데이터와 키 사이의 관계를 확인해 줍니다. 문구는 여전히 읽을 수 있습니다. 비트코인에서는 거래를 공개하면서도 필요한 키의 소유자가 지출을 승인했는지 검증할 수 있습니다.',
-    refs:[['Android 오픈소스 프로젝트 · 앱 서명','https://source.android.com/docs/security/features/apksigning?hl=ko','한국어 문서에서 앱 업데이트와 서명 키가 어떤 관계인지 확인하세요.'],['MDN · SubtleCrypto.verify()','https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/verify','검증에 필요한 공개키·서명·데이터 세 가지를 찾아보세요.'],['3Blue1Brown · But how does bitcoin actually work?','https://www.3blue1brown.com/lessons/bitcoin/','영상과 그림에서 장부의 거래를 디지털 서명으로 확인하는 대목을 보세요.']]
+    refs:[['기술 문서 · 한국어','Android 오픈소스 프로젝트 · 앱 서명','https://source.android.com/docs/security/features/apksigning?hl=ko','한국어 문서에서 앱 업데이트와 서명 키가 어떤 관계인지 확인하세요.'],['코드 예제 · 영어','MDN · SubtleCrypto.verify()','https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/verify','검증에 필요한 공개키·서명·데이터 세 가지를 찾아보세요.'],['영상과 그림 · 영어','3Blue1Brown · But how does bitcoin actually work?','https://www.3blue1brown.com/lessons/bitcoin/','영상과 그림에서 장부의 거래를 디지털 서명으로 확인하는 대목을 보세요.']]
   }
 };
 const lessonId = new URLSearchParams(location.search).get('lesson');
@@ -102,10 +100,11 @@ async function prepareExperiment() {
 async function start() {
   document.title=lesson.title+' · 개념 플레이랩';
   for (const [name,value] of Object.entries({chapter:lesson.chapter,title:lesson.title,question:lesson.question,specimen:lesson.specimen,'sample-label':lesson.label,sample:lesson.sample,'output-label':lesson.output,task:lesson.task,prompt:lesson.prompt,theory:lesson.theory,'case-title':lesson.caseTitle,case:lesson.example,transfer:lesson.transfer,answer:lesson.answer})) el(name).textContent=value;
-  if (lesson.next) {el('forward').textContent=lesson.next[0];el('forward').href='./crypto.html?lesson='+lesson.next[1];}
-  for (const [title,url,guide] of lesson.refs) {
+  for (const [format,title,url,guide] of lesson.refs) {
     const li=document.createElement('li'),a=document.createElement('a'),p=document.createElement('p');
-    a.textContent=title+' ↗';a.href=url;p.textContent=guide;li.append(a,p);el('references').append(li);
+    const info=document.createElement('div'),type=document.createElement('small'),heading=document.createElement('h3');
+    type.textContent=format;a.textContent=title+' ↗';a.href=url;heading.append(a);info.append(type,heading);
+    p.textContent=guide;li.append(info,p);el('references').append(li);
   }
   let latest = 0;
   try {
