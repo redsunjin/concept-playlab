@@ -5,7 +5,7 @@ const catalog = [{
   title: '비트코인과 암호',
   question: '누구나 거래 기록을 볼 수 있는데, 어떻게 내 코인을 나만 쓸 수 있을까?',
   readings: [
-    {title:'비트코인 백서 · 영문 PDF',url:'https://bitcoin.org/bitcoin.pdf',guide:'Satoshi Nakamoto (2008). 2절 Transactions의 그림에서 앞선 거래와 다음 거래를 잇는 화살표를 따라가 보세요.'},
+    {title:'비트코인 백서 · 영문 PDF',url:'https://bitcoin.org/bitcoin.pdf#page=2',guide:'Satoshi Nakamoto (2008). 2절 Transactions의 그림에서 앞선 거래와 다음 거래를 잇는 화살표를 따라가 보세요.'},
     {title:'Bitcoin Developer Guide · Transactions',url:'https://developer.bitcoin.org/devguide/transactions.html',guide:'거래가 이전 거래의 출력을 어떻게 가리키는지 살펴보세요. ‘UTXO’는 아직 쓰이지 않은 거래 출력입니다.'}
   ],
   lessons: [
@@ -15,6 +15,6 @@ const catalog = [{
     {title:'공개키와 전자서명 · 앱 업데이트', question:'문구 또는 공개키가 달라져도 서명이 유효할까?', url:'./crypto.html?lesson=sign'},
     {title:'같은 코인을 두 번 보낸다면', question:'이미 쓴 출력을 다시 쓰는 거래는 왜 거절될까?', url:'./crypto.html?lesson=spend'},
     {title:'블록을 잇는 일', question:'이전 블록의 기록을 바꾸면 다음 블록에 어떤 흔적이 남을까?', url:'./crypto.html?lesson=chain'},
-    {title:'가상 송금 한 건 검증하기', question:'서명, 미사용 출력, 블록 기록을 보고 무엇을 승인할지 판단해 보세요.', url:'./crypto.html?lesson=mission'}
+    {title:'송금 세 건을 검토해 블록 만들기', question:'서명, 미사용 출력, 블록 기록을 보고 무엇을 승인할지 판단해 보세요.', url:'./crypto.html?lesson=mission'}
   ]
 }];
