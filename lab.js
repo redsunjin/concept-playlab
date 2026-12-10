@@ -64,7 +64,7 @@ function startRound() {
   byId('question').textContent = '신호 '+(round+1)+' / '+challenges.length+' 해독';
   byId('plain').textContent = data.word;
   byId('coded').textContent = transform(data.word,data.key);
-  byId('feedback').textContent = '첫 글자부터 비교해 보세요. Z 다음은 A입니다.';
+  byId('feedback').textContent = data.word[0]+'에서 '+turn(data.word[0],data.key)+'까지 앞으로 몇 칸일까요? Z 다음은 A입니다.';
   byId('next').disabled = true;
   byId('next').textContent = round===challenges.length-1 ? '실험으로 돌아가기' : '다음 신호 →';
   byId('choices').replaceChildren(...data.choices.map(value => {
