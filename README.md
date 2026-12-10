@@ -10,3 +10,4 @@
 
 - [프로젝트 계획](docs/PROJECT-PLAN.md)
 - [첫 실험 명세](docs/FIRST-MISSION.md)
+- [PoC 범위와 브랜드·콘텐츠 발전 계획](docs/POC-ROADMAP.md)
