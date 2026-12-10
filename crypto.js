@@ -159,7 +159,7 @@ async function start() {
         finally {chainBusy=false;}
       };
       el('options').append(button);
-      if (id==='chain' && i===0) button.after(el('nonce-field'));
+      if (id==='chain' && i===0) button.after(el('nonce-field'),el('nonce-comparison'));
     }
   } catch {
     el('output').textContent='실험 준비 실패';
