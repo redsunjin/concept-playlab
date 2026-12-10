@@ -82,7 +82,7 @@
   }
   function narration() {
     const texts = file==='crypto.html'
-      ? ['#title','#question','#task','#prompt','#theory','#case-title','#case','#transfer']
+      ? ['#title','#question','#task','#prompt','#takeaway','#case-title','#case','#transfer']
           .map(selector=>document.querySelector(selector)?.textContent || '')
       : ['암호의 회전판. 글자를 몇 칸 옮기면 메시지가 어떻게 달라질까요?',
         ...Array.from(document.querySelectorAll('.controls section:not([hidden]) h2, .controls section:not([hidden]) > p, .controls section:not([hidden]) legend')).map(el=>el.textContent)];
