@@ -3,16 +3,16 @@ const lessons = {
   ...bitcoinLessons,
   keys: {
     chapter:'02 · 대칭키 암호', title:'누가 메시지를 읽을 수 있을까?',
-    question:'친구에게 보낸 쪽지가 서버를 거쳐 갑니다. 누가 약속 시간을 읽을 수 있을까요?',
-    specimen:'메신저의 메시지', label:'보낼 내용', sample:'연습실에서 4시에 만나.', output:'선택한 사람이 보는 화면',
-    task:'같은 쪽지를 두 곳에서 열어 보세요', prompt:'친구는 나와 같은 열쇠를 갖고 있고, 쪽지를 전달하는 서버에는 다른 열쇠가 있습니다. 어느 쪽 화면에 약속 시간이 보일지 예상해 보세요.',
+    question:'친구에게 보낸 쪽지가 전달 서버에 도착했습니다. 서버에 어떤 열쇠가 있으면 약속 시간을 읽을 수 있을까요?',
+    specimen:'메신저의 메시지', label:'보낼 내용', sample:'연습실에서 4시에 만나.', output:'같은 서버가 읽은 쪽지',
+    task:'서버에 줄 열쇠를 고르세요', prompt:'쪽지를 잠글 때 쓴 열쇠를 친구가 갖고 있습니다. 서버의 원래 열쇠와 친구 열쇠의 복사본을 번갈아 시험하세요.',
     takeaway:'친구와 보낸 사람이 같은 열쇠를 쓰면 쪽지가 열립니다. 같은 비밀 열쇠로 잠그고 여는 방식을 대칭키 암호라고 합니다.',
-    choices:['친구의 열쇠로 열기','서버의 열쇠로 열기'], hint:'친구와 서버를 한 번씩 선택해 두 화면을 비교하세요.',
+    choices:['서버의 원래 열쇠','친구 열쇠의 복사본'], hint:'쪽지와 서버는 그대로입니다. 어떤 열쇠로 열릴까요?',
     theory:'암호화는 원문과 키로 암호문을 만드는 계산입니다. 대칭키 방식에서는 보내는 쪽과 받는 쪽이 같은 비밀 키를 사용합니다. 여기서는 브라우저가 만든 AES 키로 메시지를 잠그고, 선택한 키로 실제 복호화를 시도합니다. AES-GCM은 내용이 바뀌었는지도 함께 검사합니다.',
     caseTitle:'검색창에 쓴 말은 누가 읽을까?',
     example:'Signal 같은 종단간 암호화 메신저에서는 서버를 거친 쪽지를 친구 기기에서 엽니다. 검색창에 쓴 질문은 검색 사이트에 도착해야 답을 받을 수 있습니다. HTTPS는 내 브라우저에서 그 사이트까지 가는 길을 보호합니다.',
-    transfer:'친구와 나만 알던 쪽지의 열쇠를 서버에도 복사해 줬습니다. 똑같은 쪽지를 다시 보내면 서버 화면에 무엇이 보일까요?',
-    answer:'서버도 “연습실에서 4시에 만나”를 읽을 수 있습니다. 처음에 못 읽었던 이유는 서버라서가 아니라, 쪽지를 열 열쇠가 달랐기 때문입니다.',
+    transfer:'다른 친구가 잠긴 쪽지를 그대로 전달받았습니다. 내용을 읽으려면 무엇이 더 필요할까요?',
+    answer:'그 쪽지를 잠글 때 쓴 비밀 열쇠가 필요합니다. 쪽지를 복사해도 열쇠까지 생기지는 않습니다.',
     refs:[
       ['서비스 안내 · 한국어','Signal · 안심하고 공유하세요','https://signal.org/ko/','‘안심하고 공유하세요’에서 엔드투엔드 암호화를 찾아보세요. 대화의 양 끝에는 누구의 기기가 있을까요?'],
       ['기술 표준 · 영어','IETF · TLS 1.3, RFC 9846 (2026)','https://www.rfc-editor.org/rfc/rfc9846.html#section-1','1절 Introduction에서 handshake와 record를 찾으세요. 앞 단계에서 정한 열쇠를 다음 단계에서 어떤 일에 쓸까요?'],
@@ -74,11 +74,11 @@ async function prepareExperiment() {
     el('output').textContent='열쇠를 선택하면 받은 쪽지가 열립니다.';
     return async i => {
       try {
-        const clear = await api.decrypt(params,i===0?shared:other,encrypted);
-        return {output:'친구 화면 · '+new TextDecoder().decode(clear),result:'복호화 성공 · 친구는 같은 비밀 열쇠로 약속 시간을 읽었어요. 서버의 열쇠로도 시험해 보세요.'};
+        const clear = await api.decrypt(params,i===1?shared:other,encrypted);
+        return {output:'서버 화면 · '+new TextDecoder().decode(clear),result:'복호화 성공 · 서버도 친구와 같은 열쇠를 쓰자 약속 시간을 읽었습니다.'};
       } catch(error) {
         if (error.name !== 'OperationError') throw error;
-        return {output:'서버 화면 · 잠긴 쪽지',result:'복호화 실패 · 서버는 쪽지를 전달했지만 약속 시간은 읽을 수 없어요. 친구와 다른 열쇠를 썼기 때문입니다.'};
+        return {output:'서버 화면 · 잠긴 쪽지',result:'복호화 실패 · 이 열쇠는 쪽지를 잠글 때 쓴 열쇠와 다릅니다. 같은 서버에 친구 열쇠의 복사본을 줘 보세요.'};
       }
     };
   }
@@ -122,6 +122,7 @@ async function start() {
     p.textContent=guide;li.append(info,p);el('references').append(li);
   }
   let latest = 0;
+  let chainBusy = false;
   try {
     const run = await prepareExperiment();
     el('result').textContent=lesson.hint || '조건을 선택하면 계산 결과가 여기에 표시됩니다.';
@@ -132,6 +133,8 @@ async function start() {
       const isChoice=!['spend','chain','mission'].includes(id);
       if(isChoice) button.setAttribute('aria-pressed','false');
       button.onclick=async()=>{
+        if (chainBusy) return;
+        chainBusy = id === 'chain';
         const request=++latest;
         if(isChoice) for (const choice of el('options').children) choice.setAttribute('aria-pressed',String(choice===button));
         try {
@@ -141,7 +144,7 @@ async function start() {
           if(value.sample) el('sample').textContent=value.sample;
           el('result').textContent=value.result;
           if(value.enabled) {
-            const buttons=Array.from(el('options').children);
+            const buttons=Array.from(el('options').querySelectorAll('button'));
             const hadFocus=document.activeElement===button;
             buttons.forEach((control,index)=>{
               control.disabled=!value.enabled[index];
@@ -153,8 +156,10 @@ async function start() {
             }
           }
         } catch {if(request===latest) el('result').textContent='계산을 마치지 못했습니다. 다시 선택해 주세요.';}
+        finally {chainBusy=false;}
       };
       el('options').append(button);
+      if (id==='chain' && i===0) button.after(el('nonce-field'));
     }
   } catch {
     el('output').textContent='실험 준비 실패';

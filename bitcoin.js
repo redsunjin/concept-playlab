@@ -23,15 +23,15 @@ const bitcoinLessons = {
     chapter: '06 · 해시 연결과 작업증명', title: '어제 기록을 고치면 오늘 블록은?',
     question: '어제 장부의 6만 7로 고친다고 해 봅시다. 오늘 장부는 그대로인데도 고친 흔적을 찾을 수 있을까요?',
     specimen: '블록 A와 B', label: 'A의 거래 기록', sample: '사진부에 6 보내기', output: '계산한 지문 · 앞 8자리',
-    task: '앞 장의 금액 한 글자를 고쳐 보세요', prompt: 'A는 어제 장부, B는 오늘 장부입니다. B에는 어제 계산한 A의 지문이 적혀 있습니다. ①을 눌러 두 줄 중 어느 쪽이 바뀌는지 보세요.',
-    choices: ['① 금액 6 → 7', '② A의 새 지문 찾기', '③ B에 새 지문 연결하기', '처음부터'], initialEnabled:[true,false,false,false],
+    task: '앞 장의 금액 한 글자를 고쳐 보세요', prompt: 'B에는 어제 계산한 A의 지문이 적혀 있습니다. 금액을 고친 뒤, 숫자를 바꿔 첫 글자가 0인 지문을 찾아보세요.',
+    choices: ['① 금액 6 → 7', '숫자 한 번 시험', '통과할 때까지 찾기', 'B 다시 연결', '처음부터'], initialEnabled:[true,false,false,false,false],
     hint: '시작할 때는 ‘지금 A의 지문’과 ‘B에 적힌 A 지문’이 같습니다.',
     theory: '블록은 앞 블록의 지문을 기록합니다. 작업증명은 숫자(논스)를 바꿔 가며 목표 범위에 드는 지문을 찾는 일입니다. 여기서는 SHA-256 지문의 첫 글자가 0이면 통과입니다. 실제 비트코인은 거래들을 요약한 값 등이 들어 있는 블록 헤더를 두 번 해시하고, 그 값을 네트워크의 목표값과 비교합니다.',
     caseTitle: '고친 기록을 모두가 받아들일까?', example: '내 화면의 두 블록을 다시 잇는 데 성공해도 다른 노드의 장부는 그대로입니다. 각 노드는 거래와 블록 규칙을 확인하고, 유효한 체인들 중 누적 작업량이 가장 큰 체인을 따릅니다.',
     transfer: '내일 장부 C에 오늘의 B 지문을 적었습니다. 나중에 B를 고쳐 지문이 바뀌면, C에서 어느 값과 어느 값을 비교해야 할까요?',
     answer: 'C에 적어 둔 옛 B 지문과, 바뀐 B에서 다시 계산한 지문을 비교합니다. 두 값이 다르면 연결이 끊긴 것입니다. 고친 기록으로 계속 이으려면 C에 새 B 지문을 적고 C의 작업증명도 다시 찾아야 합니다.',
     refs: [['원문 · 영어 PDF','비트코인 백서 · 4절 Proof-of-Work',paper+'#page=3','그림 속 Prev Hash와 Nonce를 찾고 화면의 이전 지문 및 논스와 짝지어 보세요.'],['영상과 그림 · 영어','3Blue1Brown · But how does bitcoin actually work?','https://www.3blue1brown.com/lessons/bitcoin/','영상에서 숫자를 바꿔 조건에 맞는 해시를 찾는 장면을 보세요. 찾는 쪽과 확인하는 쪽 중 누가 더 많이 계산할까요?']],
-    takeaway: 'A를 고치면 지금 계산한 지문이 달라집니다. B에는 옛 지문이 그대로 남아 두 값이 어긋납니다. 앞 장의 변경이 드러나는 이유입니다.',
+    takeaway: 'A를 고치면 지금 계산한 지문이 달라집니다. B에는 옛 지문이 그대로 남아 두 값이 어긋납니다. 조건을 만족할 숫자를 찾을 때는 여러 번 계산할 수 있지만, 찾은 숫자는 한 번 계산해 확인할 수 있습니다.',
     prepare: prepareChain
   },
   mission: {
@@ -78,34 +78,72 @@ async function prepareChain() {
       if (candidate.hash.startsWith('0')) return candidate;
     }
   }
-  // Precompute the small, fixed examples so rapid choices always apply in click order.
   const original = await mine('시작','사진부 6');
   const next = await mine(original.hash,'방송부 4');
   const edited = await block(original.previous,'사진부 7',original.nonce);
-  const repaired = await mine(original.previous,edited.record);
-  const linked = await mine(repaired.hash,next.record);
-  let a = original, b = next;
-  function show(result) {
-    el('sample').textContent = a.record+'사토시 · 시험한 숫자 '+a.nonce;
-    const status = a.hash === b.previous ? '연결됨 · 두 지문이 같아요' : '연결 끊김 · 두 지문이 달라요';
-    return {output:status+'\n지금 A의 지문　'+a.hash.slice(0,8)+'\nB에 적힌 A 지문　'+b.previous.slice(0,8), result, enabled:[a===original,a===edited,a===repaired && b===next,a!==original]};
+  let a = original, b = next, tries = 0;
+  const input = el('nonce');
+  const table = el('attempts');
+  const rows = table.tBodies[0];
+  el('nonce-field').hidden = false;
+  table.hidden = false;
+
+  function searching() {
+    return a !== original && !a.hash.startsWith('0');
   }
-  el('output').textContent = show('').output;
-  return choice => {
-    if (choice===3) { a=original; b=next; return show('원래 기록을 복원했습니다. 두 블록이 연결되어 있습니다.'); }
+  function show(result) {
+    const linked = a.hash === b.previous;
+    const status = linked ? '연결됨 · 두 지문이 같아요' : '연결 끊김 · 두 지문이 달라요';
+    input.disabled = !searching();
+    el('sample').textContent = a.record+'사토시 · 숫자 '+a.nonce;
+    return {
+      output:status+'\n지금 A의 지문　'+a.hash.slice(0,8)+'\nB에 적힌 A 지문　'+b.previous.slice(0,8),
+      result,
+      enabled:[a===original,searching(),searching() && tries>0,!linked && !searching(),a!==original]
+    };
+  }
+  function record(candidate) {
+    const passed = candidate.hash.startsWith('0');
+    const row = rows.insertRow(0);
+    for (const value of [candidate.nonce,candidate.hash.slice(0,8),passed?'통과':'실패']) {
+      row.insertCell().textContent=value;
+    }
+    if (passed) row.className='matched';
+    if (rows.rows.length>3) rows.deleteRow(3);
+    tries++;
+    return passed;
+  }
+  el('output').textContent=show('').output;
+  return async choice => {
+    if (choice===4) {
+      a=original; b=next; tries=0;
+      rows.replaceChildren();
+      input.value=String(original.nonce+1);
+      return show('원래 장부와 시험 기록을 복원했습니다.');
+    }
     if (choice===0) {
-      if (a!==original) return show('이미 7로 바꿨습니다. 현재 연결을 확인하세요.');
       a=edited;
-      return show('금액을 바꾸자 A의 지문이 달라졌어요. ②를 눌러 숫자를 바꿔 가며 0으로 시작하는 새 지문을 찾아보세요.');
+      input.value=String(a.nonce+1);
+      return show('금액을 바꾸자 지문이 달라졌습니다. 원하는 숫자를 입력하거나 표시된 숫자로 첫 시도를 해 보세요.');
     }
-    if (a===original) return show('원래 두 블록은 유효합니다. 먼저 A의 금액을 바꿔 보세요.');
-    if (choice===1) {
-      a=repaired;
-      return show(b.previous===a.hash ? '두 블록 모두 복구되었습니다.' : 'A 작업 통과 · 논스 0부터 '+(a.nonce+1)+'번 계산했습니다. B에는 아직 옛 지문이 남아 있어요. ③으로 새 지문을 연결하세요.');
+    if (choice===3) {
+      b=await mine(a.hash,next.record);
+      return show('연결 복구 · B에 새 A 지문을 적고 B의 작업증명도 다시 찾았습니다.');
     }
-    if (!a.hash.startsWith('0')) return show('A가 작업 조건을 통과해야 합니다. A의 작업증명부터 찾아보세요.');
-    b=linked;
-    return show('연결 복구 · B에 새 A 지문을 넣고 '+(b.nonce+1)+'번 계산해 B의 작업증명도 찾았습니다.');
+    if (!input.value || !input.validity.valid) {
+      return show('0부터 999999 사이의 정수를 입력하세요.');
+    }
+    let nonce=input.valueAsNumber;
+    do {
+      a=await block(original.previous,edited.record,nonce);
+      const passed=record(a);
+      if (passed) {
+        return show('A 작업 통과 · '+tries+'번 시험했습니다. 첫 글자가 0입니다. B에는 아직 옛 지문이 남아 있으니 다시 연결하세요.');
+      }
+      nonce=(nonce+1)%1000000;
+    } while (choice===2);
+    input.value=String(nonce);
+    return show('실패 · 첫 글자가 '+a.hash[0]+'입니다. 표에서 확인하고 다른 숫자로 다시 시험하세요.');
   };
 }
 
