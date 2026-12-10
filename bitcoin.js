@@ -87,6 +87,7 @@ async function prepareChain() {
   const rows = table.tBodies[0];
   el('nonce-field').hidden = false;
   table.hidden = false;
+  el('nonce-comparison').hidden = false;
 
   function searching() {
     return a !== original && !a.hash.startsWith('0');
@@ -101,6 +102,17 @@ async function prepareChain() {
       result,
       enabled:[a===original,searching(),searching() && tries>0,!linked && !searching(),a!==original]
     };
+  }
+  function displayAttempt(rowId, candidate) {
+    const cells=el(rowId).cells;
+    cells[1].textContent=candidate?.nonce ?? '—';
+    cells[2].textContent='—';
+    cells[3].textContent='대기';
+    if (!candidate) return;
+    const first=document.createElement('strong');
+    first.textContent=candidate.hash[0];
+    cells[2].replaceChildren(first,candidate.hash.slice(1,8));
+    cells[3].textContent=candidate.hash.startsWith('0')?'통과':'실패';
   }
   function record(candidate) {
     const passed = candidate.hash.startsWith('0');
@@ -118,6 +130,8 @@ async function prepareChain() {
     if (choice===4) {
       a=original; b=next; tries=0;
       rows.replaceChildren();
+      displayAttempt('manual-attempt',null);
+      displayAttempt('auto-attempt',null);
       input.value=String(original.nonce+1);
       return show('원래 장부와 시험 기록을 복원했습니다.');
     }
@@ -137,13 +151,15 @@ async function prepareChain() {
     do {
       a=await block(original.previous,edited.record,nonce);
       const passed=record(a);
+      if (choice===1) displayAttempt('manual-attempt',a);
+      else if (passed) displayAttempt('auto-attempt',a);
       if (passed) {
-        return show('A 작업 통과 · '+tries+'번 시험했습니다. 첫 글자가 0입니다. B에는 아직 옛 지문이 남아 있으니 다시 연결하세요.');
+        return show('A 작업 통과 · 숫자 '+a.nonce+'의 지문은 0으로 시작합니다. 총 '+tries+'번 시험했습니다. B에는 아직 옛 지문이 남아 있으니 다시 연결하세요.');
       }
       nonce=(nonce+1)%1000000;
     } while (choice===2);
     input.value=String(nonce);
-    return show('실패 · 첫 글자가 '+a.hash[0]+'입니다. 표에서 확인하고 다른 숫자로 다시 시험하세요.');
+    return show('실패 · 숫자 '+a.nonce+'의 지문은 '+a.hash[0]+'로 시작합니다. 다른 숫자를 시험해 보세요.');
   };
 }
 
