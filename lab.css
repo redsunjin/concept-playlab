@@ -20,6 +20,19 @@ summary span{font-size:13px;color:var(--muted);font-weight:500;margin-left:8px}
 details p{line-height:1.7;margin-bottom:15px}
 details code{white-space:nowrap}
 .sources{margin-top:36px}
+.modern .instrument{align-items:stretch;justify-content:center;gap:18px}
+.modern .sample{padding:12px 0;border-top:1px solid #577370}
+.modern .sample small,.modern .sample strong,.modern .sample code{display:block}
+.modern .sample small{color:#b8d1cb}
+.modern .sample code{color:var(--mint);overflow-wrap:anywhere;font-size:16px}
+.modern .sample strong{font-size:23px}
+.modern .controls{align-self:center}.modern .controls>p{margin:10px 0}
+#options{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+#options button{padding-inline:12px}
+#options button[aria-pressed=true]{background:var(--blue);color:white}
+#result{min-height:4.65em;color:var(--blue)}
+.lesson-reading{margin-top:30px}.lesson-reading p{line-height:1.75;margin:8px 0 16px}.lesson-reading h3{margin:20px 0 4px}
+.lesson-next{margin:22px 0}.lesson-next a{display:inline-block;padding-block:6px}
 .sources>p{margin:5px 0 18px;color:var(--muted)}
 .sources ol{list-style:none;counter-reset:ref;padding:0;margin:0;border-top:1px solid var(--line)}
 .sources li{counter-increment:ref;display:grid;grid-template-columns:2rem minmax(0,1fr) minmax(0,1.3fr);align-items:start;gap:16px;padding:17px 4px;border-bottom:1px solid var(--line);scroll-margin-top:16px}
