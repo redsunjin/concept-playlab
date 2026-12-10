@@ -38,6 +38,24 @@ details code{white-space:nowrap}
 .sources li{counter-increment:ref;display:grid;grid-template-columns:2rem minmax(0,1fr) minmax(0,1.3fr);align-items:start;gap:16px;padding:17px 4px;border-bottom:1px solid var(--line);scroll-margin-top:16px}
 .sources li::before{content:"[" counter(ref) "]";color:var(--muted);font:15px/1.7 monospace}
 .sources li:target{background:#e8f0ed}
+.lesson-pager{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:stretch;margin:0;border-bottom:1px solid var(--line)}
+.lesson-pager a{text-decoration:none}
+.lesson-pager a:hover strong,.lesson-pager a:focus-visible strong{text-decoration:underline}
+.pager-side,.pager-center{display:flex;flex-direction:column;justify-content:center;min-height:60px;padding:8px 3px}
+.pager-side small{color:var(--blue);font-weight:700}
+.pager-side strong{font-size:14px;color:var(--ink);line-height:1.35}
+.pager-side:last-child{text-align:right}
+.pager-side.unavailable small,.pager-side.unavailable strong{color:var(--muted);font-weight:400}
+.pager-center{align-items:center;min-width:50px;font-weight:700}
+.pager-center small{font-size:12px;font-weight:500}
+#lesson-end{margin-top:30px;border-top:1px solid var(--line)}
+.lesson-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;margin:0 0 16px}
+.lesson-tools button{min-width:118px;padding:4px 12px}
+.lesson-tools a{display:inline-flex;align-items:center;min-height:44px}
+.speech-note{font-size:14px;color:var(--muted)}
+.speech-note:empty{display:none}
+.sources>small{display:block;margin-bottom:8px}
+@media(max-width:420px){.lesson-pager{gap:6px}.pager-side{min-height:66px}.pager-side strong{font-size:13px}}
 .sources h3{font-size:17px;margin:2px 0}
 .sources li div p{color:var(--muted);font-size:14px}
 .sources h3,.sources li p{overflow-wrap:anywhere}
