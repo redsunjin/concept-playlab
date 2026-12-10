@@ -1,69 +1,35 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>비밀 우체국 · 개념 플레이랩</title>
-<style>
-:root{color-scheme:light;--ink:#202b32;--blue:#264fcc;--paper:#fffdf4;--line:#39454a}*{box-sizing:border-box}body{margin:0;color:var(--ink);font-family:system-ui,"Malgun Gothic",sans-serif;background:#f5f2e6;background-image:radial-gradient(#cfcbb9 .8px,transparent .9px);background-size:12px 12px;word-break:keep-all}header,main{width:min(1040px,calc(100% - 32px));margin:auto}header{height:76px;display:flex;align-items:center;gap:11px;border-bottom:1px solid #bdbdae;font-size:16px;font-weight:800}.stamp{display:grid;place-items:center;background:var(--blue);color:white;width:34px;height:34px;border-radius:8px;transform:rotate(-7deg);font-size:21px}.route{margin-left:auto;font-size:13px;color:#4b5b58}main{padding:44px 0}.chapter{color:var(--blue);font-weight:800;font-size:15px}h1{font-size:clamp(28px,5vw,56px);line-height:1.14;letter-spacing:-.065em;margin:9px 0 22px}.board{overflow:hidden;border:2px solid var(--line);border-radius:19px;box-shadow:0 5px 0 #ced0bc;background:var(--paper);display:grid;grid-template-columns:1.35fr 1fr}.scene{background:#cfeadc;position:relative;min-width:0;display:flex;flex-direction:column;justify-content:center;border-right:2px solid var(--line)}.scene svg{width:100%;height:auto;display:block}.results{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 18px 18px}.card{background:#fffdf4;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}.card b{font-size:13px}.card span{display:block;font-weight:750;font-size:16px;margin-top:3px}.desk{display:flex;flex-direction:column;justify-content:center;padding:32px;gap:18px}.note{position:relative;background:#fff3b5;border:1.5px solid #a79754;padding:20px 16px 16px;box-shadow:3px 3px 0 #ded7b5;transform:rotate(-2deg);text-align:center}.note:before{content:"";width:54px;height:15px;background:#d1dcc4d9;position:absolute;top:-8px;left:calc(50% - 27px);transform:rotate(4deg)}.note small{color:#58502f}.note strong{display:block;font-size:24px;margin-top:6px;letter-spacing:-.06em}h2{font-size:21px;margin:0 0 5px;letter-spacing:-.045em}.hint{font-size:15px;line-height:1.55;margin:0}.actions{display:flex;gap:8px;flex-wrap:wrap}button{border:1.5px solid var(--line);background:white;color:var(--ink);font:inherit;font-size:15px;font-weight:750;border-radius:10px;padding:11px 14px;cursor:pointer;min-height:46px}.primary{background:var(--blue);color:#fff;border-color:var(--blue)}button:hover{filter:brightness(.96)}button:focus-visible,summary:focus-visible{outline:3px solid #a13e00;outline-offset:3px}details{margin:18px 0 0;background:#fffdf4;border:1px solid #c5c5b6;border-radius:12px;padding:0 16px}summary{cursor:pointer;min-height:46px;padding:12px 0;font-weight:700}details p{line-height:1.65;margin:0 0 14px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.delivered #letter{animation:fly .5s ease-out both}@keyframes fly{from{transform:translateX(-44px) rotate(-7deg)}to{transform:translateX(20px)}}[hidden]{display:none!important}@media(max-width:720px){header{height:50px}main{padding:18px 0}.board{grid-template-columns:1fr}.scene{border-right:0;border-bottom:2px solid var(--line)}.scene svg{max-height:156px}.results{padding:0 10px 10px;gap:7px}.card{padding:6px 9px}.card span{font-size:14px}.desk{padding:18px;gap:12px}.note{padding:9px}.note strong{font-size:20px}.chapter{font-size:13px}h1{margin:4px 0 14px}details{margin-top:12px}}@media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}</style></head>
-<body><header><span class="stamp" aria-hidden="true">✉</span>개념 플레이랩<span class="route">비밀 우체국</span></header>
-<main><div class="chapter">비밀 우체국 · 첫 배달</div><h1 id="title">생일파티 쪽지를 숨겨라!</h1>
-<div class="board"><section class="scene" aria-label="까치와 친구에게 보이는 쪽지"><svg viewBox="0 0 520 230" aria-hidden="true" focusable="false">
-<path fill="#bedaaf" d="M0 155Q85 89 179 150T393 147Q452 126 520 111V230H0Z"/><path fill="#9ec7a1" d="M0 192Q116 150 229 184T520 165V230H0Z"/>
-<g fill="#fff9dc"><circle cx="419" cy="44" r="22"/><path d="M34 48q0-12 13-12 4-16 20-12 11-1 14 14 13-1 15 10z"/></g>
-<path d="M0 8Q255 92 520 8" fill="none" stroke="#526961" stroke-width="2"/><g stroke="#465953" stroke-width="1.5"><path fill="#f6ab7f" d="m186 47 13 23 9-20z"/><path fill="#f2d176" d="m223 50 12 22 10-21z"/><path fill="#93aada" d="m268 51 12 20 10-22z"/><path fill="#faaf9d" d="m310 48 15 19 6-22z"/></g>
-<g stroke="#253a44" stroke-width="3" stroke-linejoin="round"><path fill="#374959" d="m129 161-58 26 47-44"/><path fill="#344957" d="M107 150q-3-34 23-37 1-25 21-27 30-1 29 27 8 26-11 45-36 32-62-8z"/><path fill="#fbf7e9" d="M149 116q7 22-7 45 28-1 35-29l-2-14z"/><path fill="#7299a9" d="M137 127q-22-5-31 23 22 5 35-18z"/><path fill="#d8b55f" d="m177 103 22 10-22 6z"/><path d="m132 168-4 13m20-16-2 12" fill="none"/><circle cx="163" cy="103" r="3" fill="white" stroke="none"/></g>
-<g stroke="#594c43" stroke-width="3"><path fill="#f9e8d1" d="M347 157q-9-19 2-39-19-41-6-48 13-6 23 37l8-2q-6-46 8-45 15 2 10 50 26 13 20 43 8 17 8 30h-78q0-14 5-26z"/><path d="m351 83 9 27m23-35-2 30" stroke="#e8b5a8" stroke-width="5"/><circle cx="361" cy="132" r="3"/><circle cx="387" cy="132" r="3"/><path d="m370 140 4 3 4-3m-4 3v4" fill="none"/><path d="m345 160 29 15 31-17" fill="none" stroke="#538da2" stroke-width="5"/></g>
-<g fill="none" stroke="#687d79" stroke-width="2" stroke-dasharray="4 7"><path d="M190 147q60-73 150-7"/></g><g id="letter"><rect x="238" y="102" width="47" height="31" rx="4" fill="#ffe1ae" stroke="#4c5050" stroke-width="2"/><path d="m240 106 22 14 21-14" fill="none" stroke="#4c5050" stroke-width="2"/></g></svg>
-<div class="results"><div class="card"><b>엿보는 까치</b><span id="bird"></span></div><div class="card"><b>열쇠를 가진 친구</b><span id="friend"></span></div></div></section>
-<section class="desk" aria-label="쪽지 보내기"><div class="note"><small id="label"></small><strong id="message"></strong></div><div><h2 id="prompt" tabindex="-1"></h2><p class="hint" id="hint"></p></div><div class="actions" id="actions"></div></section></div>
-<p class="sr" role="status" id="live"></p><details id="learn" hidden><summary>쪽지에서 무슨 일이 일어났을까?</summary><p>글을 비밀 모양으로 바꾸는 걸 <b>암호화</b>라고 해요. 맞는 열쇠로 다시 읽을 수 있게 바꾸는 건 <b>복호화</b>예요. 여기서 자물쇠는 그림이에요. 실제로는 수학 계산으로 내용을 바꿔요.</p></details></main>
-<script>
-const get = id => document.getElementById(id);
-const missions = [
-  {title:'생일파티 쪽지를 숨겨라!', label:'생일파티 쪽지', message:'나무집에서 만나!', seen:'나무집이구나!', read:'나무집으로 갈게!'},
-  {title:'보물 지도도 지킬 수 있을까?', label:'보물 지도', message:'큰 바위 밑을 찾아봐!', seen:'큰 바위 밑이구나!', read:'바위 밑을 찾아볼게!'}
-];
-let mission = 0;
-function button(label, handler, primary=false) {
-  const control = document.createElement('button');
-  control.textContent = label;
-  if (primary) control.className = 'primary';
-  control.addEventListener('click', handler);
-  get('actions').append(control);
-}
-function show(state, focus=true) {
-  const item = missions[mission];
-  const locked = state === 'locked' || state === 'secret';
-  const done = state === 'plain' || state === 'secret';
-  const success = state === 'secret';
-  get('title').textContent = item.title;
-  get('label').textContent = item.label;
-  get('message').textContent = locked ? '◆ ◇ ● ✦ ◆' : item.message;
-  get('message').setAttribute('aria-label', locked ? '읽을 수 없는 기호로 바뀐 쪽지' : item.message);
-  get('bird').textContent = done ? (success ? '기호뿐이야. 못 읽겠어!' : item.seen) : '쪽지를 기다려요';
-  get('friend').textContent = done ? item.read : '쪽지를 기다려요';
-  const copy = {
-    start:['어떻게 보낼까?', '친구만 내용을 읽게 해 줘.'],
-    locked:['자물쇠를 씌웠어!', '글자가 기호로 바뀌었네. 이제 보내 볼까?'],
-    plain:['앗, 까치도 읽었어!', '이번에는 까치에게 비밀로 보내 볼까?'],
-    secret:[mission ? '보물 지도 배달 성공!' : '비밀 초대장 배달 성공!', '친구는 맞는 열쇠로 쪽지를 열었어.']
-  };
-  [get('prompt').textContent, get('hint').textContent] = copy[state];
-  document.querySelector('.scene').classList.toggle('delivered', done);
-  get('actions').replaceChildren();
-  if (state === 'start') {
-    button('그냥 보내기', () => show('plain'));
-    button('자물쇠 씌우기', () => show('locked'), true);
-  } else if (state === 'locked') {
-    button('보내기', () => show('secret'), true);
-  } else {
-    button('다시 해보기', () => show('start'), !success);
-    if (success) button(mission ? '첫 배달로' : '보물 지도 보내기', () => {
-      mission = 1 - mission;
-      show('start');
-    }, true);
-  }
-  get('learn').hidden = !success;
-  get('learn').open = false;
-  get('live').textContent = done ? '까치: ' + get('bird').textContent + ' 친구: ' + get('friend').textContent : '';
-  if (focus) get('prompt').focus({preventScroll:true});
-}
-show('start', false);
-</script></body></html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>암호의 회전판 · 개념 플레이랩</title>
+<link rel="stylesheet" href="lab.css">
+<script src="lab.js" defer></script>
+</head>
+<body>
+<header><div class="wrap bar"><a class="brand" href="./"><span class="logo" aria-hidden="true">◒</span>개념 플레이랩</a><span class="section-name">정보과학 / 암호</span></div></header>
+<main class="wrap">
+<div class="intro"><p class="kicker">실험 01 &nbsp;/&nbsp; 시저 암호</p><h1>암호의 회전판</h1><p>글자를 몇 칸 옮기면 메시지가 어떻게 달라질까?</p></div>
+<div class="lab">
+<section class="instrument" aria-labelledby="wheel-title"><div class="instrument-head"><h2 id="wheel-title">알파벳 회전판</h2><span id="indicator">KEY +03</span></div>
+<svg id="wheel" viewBox="0 0 320 320" aria-hidden="true"></svg>
+<div class="legend"><span><i></i>바깥쪽 · 원문</span><span><i></i>안쪽 · 암호문</span></div>
+</section>
+<section class="controls" aria-label="실험 조작">
+<nav aria-label="실험 선택"><button id="explore" aria-pressed="true">원리 실험</button><button id="quiz" aria-pressed="false">해독 미션</button></nav>
+<section id="exploration"><h2>키를 바꿔 보세요</h2><p>키는 글자를 옮기는 칸 수입니다. 회전판과 암호문이 함께 바뀝니다.</p>
+<div class="readout"><div><small>원문</small><b>SIGNAL</b></div><span aria-hidden="true">→</span><div><small>암호문</small><b id="cipher"></b></div></div>
+<div class="slider-label"><label for="shift">이동할 칸 수</label><output id="amount" for="shift"></output></div>
+<div class="slider-row"><button id="less" aria-label="한 칸 줄이기">−</button><input type="range" id="shift" min="0" max="25" value="3"><button id="more" aria-label="한 칸 늘리기">+</button></div>
+<p id="observation" class="observation" aria-live="polite"></p>
+<button class="action" id="start-quiz">해독 미션 시작 <span aria-hidden="true">→</span></button></section>
+<section id="challenge" hidden><h2 id="question"></h2><p>송신자가 사용한 키를 예측하고 확인하세요.</p>
+<div class="readout"><div><small>송신 원문</small><b id="plain"></b></div><span aria-hidden="true">→</span><div><small>수신한 암호문</small><b id="coded"></b></div></div>
+<fieldset><legend>몇 칸 이동했을까?</legend><div id="choices"></div></fieldset>
+<p class="observation" id="feedback" role="status"></p>
+<button class="action" id="next" hidden>다음 신호 <span aria-hidden="true">→</span></button></section>
+</section></div>
+<details><summary>수학으로 보기 <span>나머지 연산</span></summary><p>A부터 Z까지 0부터 25를 붙입니다. 원래 번호를 x, 키를 k라고 하면 암호문의 번호는 <code>(x + k) mod 26</code>입니다. mod 26은 26으로 나눈 나머지를 뜻합니다. 예를 들어 Z(25)를 3칸 옮기면 28의 나머지인 2, 즉 C가 됩니다. 복호화할 때는 같은 키만큼 반대로 움직입니다.</p></details>
+<details><summary>이 암호는 얼마나 안전할까?</summary><p>서로 다른 이동량은 그대로 두는 0을 포함해 26가지뿐입니다. 이 실험은 암호화와 복호화의 관계를 보여 주는 고전 암호입니다. 현대 암호는 다른 알고리즘과 훨씬 큰 키 공간을 사용합니다.</p><p><a href="https://cs50.harvard.edu/x/2025/psets/2/caesar/">하버드 CS50의 시저 암호 예제 ↗</a></p></details>
+</main></body></html>

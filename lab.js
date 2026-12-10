@@ -1,0 +1,103 @@
+'use strict';
+const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const byId = id => document.getElementById(id);
+const turn = (letter, steps) => alphabet[(alphabet.indexOf(letter) + steps + 26) % 26];
+const transform = (word, steps) => [...word].map(letter => turn(letter, steps)).join('');
+const challenges = [
+  { word: 'WAVE', key: 5, choices: [3, 5, 7] },
+  { word: 'QUIZ', key: 9, choices: [6, 12, 9] },
+  { word: 'LAB', key: 2, choices: [2, 4, 8] }
+];
+let round = 0;
+let solved = false;
+
+function svgNode(name, attrs, label) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', name);
+  for (const [attr, value] of Object.entries(attrs)) node.setAttribute(attr, value);
+  if (label) node.textContent = label;
+  return node;
+}
+function drawWheel(key, letter) {
+  const wheel = byId('wheel');
+  const nodes = [];
+  const ring = (r, stroke, fill) => svgNode('circle', {cx:160,cy:160,r,stroke,fill});
+  nodes.push(ring(152,'#77918e','#1b3638'),ring(125,'#657e7a','#183537'),ring(97,'#698580','#142e31'));
+  for (let i=0; i<26; i++) {
+    const angle = (i / 26 * 2 - .5) * Math.PI;
+    function point(radius) {
+      return {x:160+Math.cos(angle)*radius, y:160+Math.sin(angle)*radius};
+    }
+    const active = alphabet[i] === letter;
+    for (const [radius, value, ink] of [[139, alphabet[i], '#f7faf4'],[111, key===null ? '·' : turn(alphabet[i],key), '#a2ebcf']]) {
+      const pos = point(radius);
+      if (active) nodes.push(svgNode('circle',{cx:pos.x,cy:pos.y,r:11,fill:ink}));
+      nodes.push(svgNode('text',{...pos,'text-anchor':'middle','dominant-baseline':'central',fill:active?'#142e31':ink,'font-family':'monospace','font-size':15,'font-weight':active?800:500},value));
+    }
+  }
+  const middle = (y,size,color,label) => svgNode('text',{x:160,y,'text-anchor':'middle',fill:color,'font-family':'monospace','font-size':size},label);
+  nodes.push(middle(146,12,'#b0c8c1','KEY '+(key===null?'?':'+'+key)),middle(182,32,'#fcfff8',letter+' → '+(key===null?'?':turn(letter,key))));
+  wheel.replaceChildren(...nodes);
+  byId('indicator').textContent = key===null ? 'KEY ?' : 'KEY +'+String(key).padStart(2,'0');
+}
+function updateExperiment() {
+  const key = Number(byId('shift').value);
+  byId('amount').textContent = key+'칸';
+  byId('cipher').textContent = transform('SIGNAL',key);
+  byId('less').disabled = key === 0;
+  byId('more').disabled = key === 25;
+  byId('observation').textContent = key===0 ? '0칸에서는 원문과 암호문이 같습니다.' : 'S에서 '+key+'칸 앞으로 가면 '+turn('S',key)+'입니다. 다른 글자에도 같은 규칙이 적용됩니다.';
+  drawWheel(key,'S');
+}
+function setMode(quiz) {
+  byId('exploration').hidden = quiz;
+  byId('challenge').hidden = !quiz;
+  byId('explore').setAttribute('aria-pressed',String(!quiz));
+  byId('quiz').setAttribute('aria-pressed',String(quiz));
+  if (quiz) startRound(); else updateExperiment();
+}
+function startRound() {
+  const data = challenges[round];
+  solved = false;
+  byId('question').textContent = '신호 '+(round+1)+' / '+challenges.length+' 해독';
+  byId('plain').textContent = data.word;
+  byId('coded').textContent = transform(data.word,data.key);
+  byId('feedback').textContent = '첫 글자부터 비교해 보세요. Z 다음은 A입니다.';
+  byId('next').hidden = true;
+  byId('choices').replaceChildren(...data.choices.map(value => {
+    const button = document.createElement('button');
+    button.textContent = value+'칸';
+    button.setAttribute('aria-pressed','false');
+    button.onclick = () => checkPrediction(value,button);
+    return button;
+  }));
+  drawWheel(null,data.word[0]);
+}
+function checkPrediction(value,button) {
+  if (solved) return;
+  const data = challenges[round];
+  const coded = transform(data.word,data.key);
+  const decoded = transform(coded,-value);
+  for (const choice of byId('choices').children) choice.setAttribute('aria-pressed',String(choice===button));
+  drawWheel(value,data.word[0]);
+  solved = decoded === data.word;
+  byId('feedback').textContent = coded+'를 '+value+'칸 되돌리면 '+decoded+'입니다. '+(solved ? '원문과 일치합니다.' : '원문과 비교하고 다시 선택하세요.');
+  if (solved) {
+    for (const choice of byId('choices').children) choice.disabled = choice!==button;
+    byId('next').hidden = false;
+    byId('next').textContent = round===challenges.length-1 ? '실험으로 돌아가기' : '다음 신호 →';
+  }
+}
+byId('shift').oninput = updateExperiment;
+for (const [id,delta] of [['less',-1],['more',1]]) byId(id).onclick = () => {
+  byId('shift').value = Number(byId('shift').value)+delta;
+  updateExperiment();
+};
+byId('explore').onclick = () => setMode(false);
+byId('quiz').onclick = () => setMode(true);
+byId('start-quiz').onclick = () => {setMode(true);byId('choices').firstElementChild.focus()};
+byId('next').onclick = () => {
+  round = (round+1)%challenges.length;
+  setMode(round!==0);
+  (round ? byId('choices').firstElementChild : byId('explore')).focus();
+};
+updateExperiment();
