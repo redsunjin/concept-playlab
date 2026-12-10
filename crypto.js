@@ -1,5 +1,6 @@
 'use strict';
 const lessons = {
+  ...bitcoinLessons,
   keys: {
     chapter:'02 · 대칭키 암호', title:'누가 메시지를 읽을 수 있을까?',
     question:'같은 암호문을 받아도 열쇠가 다르면 결과가 달라집니다.',
@@ -27,7 +28,7 @@ const lessons = {
     example:'배포자가 신뢰할 수 있는 경로로 원본 해시를 알려 주면, 내려받은 파일의 해시와 대조할 수 있습니다. 수업 자료를 다시 내려받거나 기기를 옮긴 뒤에도 같은 방식으로 비교할 수 있습니다.',
     transfer:'누군가 파일과 비교용 해시를 함께 바꾸었다면, 두 값이 맞는 것만으로 배포자를 확인할 수 있을까요?',
     answer:'확인할 수 없습니다. 새 파일에서 새 해시를 계산할 수도 있습니다. 배포자를 확인하려면 신뢰하는 공개키로 전자서명을 검증하는 등 별도의 근거가 필요합니다.',
-    refs:[['코드 예제 · 영어','MDN · SubtleCrypto.digest()','https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest','Examples에서 문자열을 바이트로 바꾸고 SHA-256 결과를 16진수로 표시하는 과정을 보세요.']],
+    refs:[['기술 표준 · 영어','NIST · Secure Hash Standard, FIPS 180-4','https://csrc.nist.gov/pubs/fips/180-4/upd1/final','표준 PDF의 그림 1에서 SHA-256의 결과 길이 256비트를 찾아 화면의 16진수 64자리와 비교하세요.'],['코드 예제 · 영어','MDN · SubtleCrypto.digest()','https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest','Examples에서 문자열을 바이트로 바꾸고 SHA-256 결과를 16진수로 표시하는 과정을 보세요.']],
   },
   sign: {
     chapter:'04 · 공개키와 전자서명',title:'이 업데이트를 누가 승인했을까?',
@@ -51,6 +52,7 @@ const bytes = text => new TextEncoder().encode(text);
 const hex = buffer => Array.from(new Uint8Array(buffer), b=>b.toString(16).padStart(2,'0')).join('');
 
 async function prepareExperiment() {
+  if (lesson.prepare) return lesson.prepare();
   const api = globalThis.crypto?.subtle;
   if (!api) throw new Error('Web Crypto unavailable');
   if (id === 'keys') {
@@ -83,7 +85,7 @@ async function prepareExperiment() {
     el('output').textContent = reference;
     return async i => {
       const actual = await digest(i===0?lesson.sample:'기온 22도');
-      return {output:actual,result:actual===reference?'원본 지문과 일치합니다. 같은 입력으로 같은 값을 얻었습니다.':'원본 지문과 다릅니다. 숫자 하나가 달라져도 전체 지문이 바뀝니다.'};
+      return {output:actual,result:actual===reference?'원본 지문과 일치합니다. 같은 입력으로 같은 값을 얻었습니다.':'원본 지문과 다릅니다. 같은 자리의 글자를 비교해 보세요. 여러 자리가 바뀌어도 길이는 64자리입니다.'};
     };
   }
   const newPair = () => api.generateKey({name:'ECDSA',namedCurve:'P-256'},false,['sign','verify']);
@@ -109,7 +111,7 @@ async function start() {
   let latest = 0;
   try {
     const run = await prepareExperiment();
-    el('result').textContent='조건을 선택하면 계산 결과가 여기에 표시됩니다.';
+    el('result').textContent=lesson.hint || '조건을 선택하면 계산 결과가 여기에 표시됩니다.';
     for (const [i,label] of lesson.choices.entries()) {
       const button=document.createElement('button');
       button.textContent=label;button.setAttribute('aria-pressed','false');
