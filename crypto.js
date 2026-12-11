@@ -2,12 +2,13 @@
 const lessons = {
   ...bitcoinLessons,
   keys: {
-    chapter:'02 · 대칭키 암호', title:'누가 메시지를 읽을 수 있을까?',
-    question:'친구에게 보낸 쪽지가 전달 서버에 도착했습니다. 서버에 어떤 열쇠가 있으면 약속 시간을 읽을 수 있을까요?',
-    specimen:'메신저의 메시지', label:'보낼 내용', sample:'연습실에서 4시에 만나.', output:'같은 서버가 읽은 쪽지',
-    task:'서버에 줄 열쇠를 고르세요', prompt:'쪽지를 잠글 때 쓴 열쇠를 친구가 갖고 있습니다. 서버의 원래 열쇠와 친구 열쇠의 복사본을 번갈아 시험하세요.',
-    takeaway:'친구와 보낸 사람이 같은 열쇠를 쓰면 쪽지가 열립니다. 같은 비밀 열쇠로 잠그고 여는 방식을 대칭키 암호라고 합니다.',
-    choices:['서버의 원래 열쇠','친구 열쇠의 복사본'], hint:'쪽지와 서버는 그대로입니다. 어떤 열쇠로 열릴까요?',
+    chapter:'02 · 비밀 메시지', title:'내 쪽지는 어떤 열쇠로 열릴까?',
+    question:'친구에게 보낼 약속을 한 줄 써 보세요. 쪽지를 잠그면 그 말은 어떻게 보일까요?',
+    specimen:'내 쪽지', label:'잠근 결과', sample:'아직 잠그기 전입니다.', output:'열어 본 결과',
+    task:'한 줄 쓰고 잠가 보세요', prompt:'예시 문장을 그대로 쓰거나 내 말로 바꿔 보세요.',
+    choices:['쪽지 잠그기','내 열쇠로 열기','다른 열쇠로 열기','다시 쓰기'], initialEnabled:[true,false,false,false],
+    hint:'문장이 준비되면 ‘쪽지 잠그기’를 누르세요.',
+    takeaway:'잠긴 쪽지는 그대로 복사할 수 있습니다. 그 안의 약속을 읽으려면 잠글 때 쓴 열쇠가 필요합니다. 같은 비밀 열쇠로 잠그고 여는 방식을 대칭키 암호라고 합니다.',
     theory:'암호화는 원문과 키로 암호문을 만드는 계산입니다. 대칭키 방식에서는 보내는 쪽과 받는 쪽이 같은 비밀 키를 사용합니다. 여기서는 브라우저가 만든 AES 키로 메시지를 잠그고, 선택한 키로 실제 복호화를 시도합니다. AES-GCM은 내용이 바뀌었는지도 함께 검사합니다.',
     caseTitle:'검색창에 쓴 말은 누가 읽을까?',
     example:'Signal 같은 종단간 암호화 메신저에서는 서버를 거친 쪽지를 친구 기기에서 엽니다. 검색창에 쓴 질문은 검색 사이트에 도착해야 답을 받을 수 있습니다. HTTPS는 내 브라우저에서 그 사이트까지 가는 길을 보호합니다.',
@@ -62,23 +63,44 @@ async function prepareExperiment() {
   if (id === 'keys') {
     const newKey = () => api.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
     const [shared,other] = await Promise.all([newKey(),newKey()]);
-    const params = {name:'AES-GCM',iv:crypto.getRandomValues(new Uint8Array(12))};
-    const encrypted = await api.encrypt(params,shared,bytes(lesson.sample));
-    const details=document.createElement('details');
-    const label=document.createElement('summary');
-    label.textContent='전달되는 암호문 보기';
-    const ciphertext=document.createElement('code');
-    ciphertext.textContent=hex(encrypted);
-    details.append(label,ciphertext);
-    el('output').parentElement.after(details);
-    el('output').textContent='열쇠를 선택하면 받은 쪽지가 열립니다.';
-    return async i => {
+    const editor = el('note-editor');
+    const field = el('note-text');
+    editor.hidden = false;
+    let sealed;
+    const editing = [true,false,false,false];
+    const locked = [false,true,true,true];
+    const waiting = '아직 열어 보지 않았습니다.';
+    el('output').textContent = waiting;
+    return async choice => {
+      if (choice === 3) {
+        sealed = undefined;
+        field.readOnly = false;
+        field.focus();
+        return {sample:lesson.sample, output:waiting, result:lesson.hint, enabled:editing};
+      }
+      if (choice === 0) {
+        const note = field.value;
+        if (!note.trim()) {
+          field.focus();
+          return {output:waiting,result:'잠글 내용을 한 글자 이상 써 주세요.',enabled:editing};
+        }
+        const params = {name:'AES-GCM',iv:crypto.getRandomValues(new Uint8Array(12))};
+        field.readOnly = true;
+        try {
+          const encrypted = await api.encrypt(params,shared,bytes(note));
+          sealed = {params,encrypted};
+        } catch (error) {
+          field.readOnly = false;
+          throw error;
+        }
+        return {sample:hex(sealed.encrypted),output:waiting,result:'쪽지를 잠갔습니다. 내 열쇠로 열면 어떤 문장이 나올까요?',enabled:locked};
+      }
       try {
-        const clear = await api.decrypt(params,i===1?shared:other,encrypted);
-        return {output:'서버 화면 · '+new TextDecoder().decode(clear),result:'복호화 성공 · 서버도 친구와 같은 열쇠를 쓰자 약속 시간을 읽었습니다.'};
+        const clear = await api.decrypt(sealed.params,choice===1?shared:other,sealed.encrypted);
+        return {output:new TextDecoder().decode(clear),result:'내 열쇠로 열렸습니다. 처음 쓴 문장이 돌아왔어요. 다른 열쇠로도 열릴까요?',enabled:locked};
       } catch(error) {
         if (error.name !== 'OperationError') throw error;
-        return {output:'서버 화면 · 잠긴 쪽지',result:'복호화 실패 · 이 열쇠는 쪽지를 잠글 때 쓴 열쇠와 다릅니다. 같은 서버에 친구 열쇠의 복사본을 줘 보세요.'};
+        return {output:'잠긴 쪽지',result:'다른 열쇠로는 열리지 않았습니다. 쪽지를 잠글 때 쓴 내 열쇠로 다시 열어 보세요.',enabled:locked};
       }
     };
   }
@@ -122,7 +144,7 @@ async function start() {
     p.textContent=guide;li.append(info,p);el('references').append(li);
   }
   let latest = 0;
-  let chainBusy = false;
+  let busy = false;
   try {
     const run = await prepareExperiment();
     el('result').textContent=lesson.hint || '조건을 선택하면 계산 결과가 여기에 표시됩니다.';
@@ -130,11 +152,11 @@ async function start() {
       const button=document.createElement('button');
       button.textContent=label;
       button.disabled=lesson.initialEnabled?.[i]===false;
-      const isChoice=!['spend','chain','mission'].includes(id);
+      const isChoice=!['keys','spend','chain','mission'].includes(id);
       if(isChoice) button.setAttribute('aria-pressed','false');
       button.onclick=async()=>{
-        if (chainBusy) return;
-        chainBusy = id === 'chain';
+        if (busy) return;
+        busy = id === 'chain' || id === 'keys';
         const request=++latest;
         if(isChoice) for (const choice of el('options').children) choice.setAttribute('aria-pressed',String(choice===button));
         try {
@@ -156,7 +178,7 @@ async function start() {
             }
           }
         } catch {if(request===latest) el('result').textContent='계산을 마치지 못했습니다. 다시 선택해 주세요.';}
-        finally {chainBusy=false;}
+        finally {busy=false;}
       };
       el('options').append(button);
       if (id==='chain' && i===0) button.after(el('nonce-field'),el('nonce-comparison'));

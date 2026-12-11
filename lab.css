@@ -115,3 +115,9 @@ a{color:var(--blue)}[hidden]{display:none!important}
 #nonce-comparison thead {color:var(--muted)}
 #nonce-comparison tbody td:nth-child(3) {font-family:monospace}
 #nonce-comparison strong {color:var(--blue);text-decoration:underline}
+
+#note-editor {font-weight:650}
+#note-text {display:block;width:100%;box-sizing:border-box;min-height:46px;margin:6px 0 12px;padding:8px;font:inherit;border:1px solid var(--line);border-radius:6px}
+.modern:has(#note-editor:not([hidden])) .sample {min-width:0}
+.modern:has(#note-editor:not([hidden])) #sample {display:block;overflow-wrap:anywhere;max-height:4.8em;overflow:auto;font:1rem/1.5 monospace}
+.modern:has(#note-editor:not([hidden])) #output {white-space:pre-wrap;overflow-wrap:anywhere}

@@ -28,8 +28,8 @@ const bitcoinLessons = {
     hint: '시작할 때는 ‘지금 A의 지문’과 ‘B에 적힌 A 지문’이 같습니다.',
     theory: '블록은 앞 블록의 지문을 기록합니다. 작업증명은 숫자(논스)를 바꿔 가며 목표 범위에 드는 지문을 찾는 일입니다. 여기서는 SHA-256 지문의 첫 글자가 0이면 통과입니다. 실제 비트코인은 거래들을 요약한 값 등이 들어 있는 블록 헤더를 두 번 해시하고, 그 값을 네트워크의 목표값과 비교합니다.',
     caseTitle: '고친 기록을 모두가 받아들일까?', example: '내 화면의 두 블록을 다시 잇는 데 성공해도 다른 노드의 장부는 그대로입니다. 각 노드는 거래와 블록 규칙을 확인하고, 유효한 체인들 중 누적 작업량이 가장 큰 체인을 따릅니다.',
-    transfer: '내일 장부 C에 오늘의 B 지문을 적었습니다. 나중에 B를 고쳐 지문이 바뀌면, C에서 어느 값과 어느 값을 비교해야 할까요?',
-    answer: 'C에 적어 둔 옛 B 지문과, 바뀐 B에서 다시 계산한 지문을 비교합니다. 두 값이 다르면 연결이 끊긴 것입니다. 고친 기록으로 계속 이으려면 C에 새 B 지문을 적고 C의 작업증명도 다시 찾아야 합니다.',
+    transfer: 'A에서 첫 글자가 0인 지문을 찾았어요. 그런데 왜 화면에는 아직 B와의 연결이 끊겼다고 나올까요? 근거가 된 두 값을 짚어 보세요.',
+    answer: '지금 계산한 A의 지문과 B에 적힌 옛 A 지문이 서로 다릅니다. 첫 글자 0은 A가 이 실험의 작업 조건을 통과했다는 뜻입니다. B를 다시 연결하면 새 A 지문을 B에 적고 B의 작업도 다시 합니다.',
     refs: [['원문 · 영어 PDF','비트코인 백서 · 4절 Proof-of-Work',paper+'#page=3','그림 속 Prev Hash와 Nonce를 찾고 화면의 이전 지문 및 논스와 짝지어 보세요.'],['영상과 그림 · 영어','3Blue1Brown · But how does bitcoin actually work?','https://www.3blue1brown.com/lessons/bitcoin/','영상에서 숫자를 바꿔 조건에 맞는 해시를 찾는 장면을 보세요. 찾는 쪽과 확인하는 쪽 중 누가 더 많이 계산할까요?']],
     takeaway: 'A를 고치면 지금 계산한 지문이 달라집니다. B에는 옛 지문이 그대로 남아 두 값이 어긋납니다. 조건을 만족할 숫자를 찾을 때는 여러 번 계산할 수 있지만, 찾은 숫자는 한 번 계산해 확인할 수 있습니다.',
     prepare: prepareChain
@@ -154,7 +154,7 @@ async function prepareChain() {
       if (choice===1) displayAttempt('manual-attempt',a);
       else if (passed) displayAttempt('auto-attempt',a);
       if (passed) {
-        return show('A 작업 통과 · 숫자 '+a.nonce+'의 지문은 0으로 시작합니다. 총 '+tries+'번 시험했습니다. B에는 아직 옛 지문이 남아 있으니 다시 연결하세요.');
+        return show('A 작업 통과 · 숫자 '+a.nonce+'의 지문은 0으로 시작합니다. 총 '+tries+'번 시험했습니다. A는 통과했는데 B는 왜 아직 끊겨 있을까요? 위에 표시된 두 지문을 비교한 뒤 B를 다시 연결하세요.');
       }
       nonce=(nonce+1)%1000000;
     } while (choice===2);
@@ -164,32 +164,42 @@ async function prepareChain() {
 }
 
 function prepareMission() {
-  const cases = [
+  const firstSet = [
     {name:'사진 인화비 · 4사토시', evidence:'서명 검사　인화비 담당자의 공개키로 확인 실패\n장부 기록　인화비 4사토시가 남아 있음', answer:1, why:'인화비는 남아 있지만 돈을 쓸 사람의 서명이 맞지 않아요.'},
     {name:'마이크 대여비 · 6사토시', evidence:'서명 검사　대여비 담당자의 공개키로 확인 성공\n장부 기록　대여비 6사토시가 남아 있음', answer:0, why:'대여비가 남아 있고 지출 권한자의 서명도 맞습니다.'},
     {name:'포스터 값 · 3사토시', evidence:'서명 검사　인쇄비 담당자의 공개키로 확인 성공\n장부 기록　이 3사토시는 어제 인쇄소에 지급', answer:2, why:'서명은 맞지만 인쇄비는 이미 장부에서 사용됐습니다.'}
   ];
+  const secondSet = [
+    {name:'도시락 값 · 5사토시', evidence:'서명 검사　식비 담당자의 공개키로 확인 성공\n장부 기록　이 5사토시는 아침에 식당에 지급', answer:2, why:'담당자가 승인했어도 식당에 이미 보낸 돈은 또 쓸 수 없습니다.'},
+    {name:'버스비 · 8사토시', evidence:'서명 검사　교통비 담당자의 공개키로 확인 실패\n장부 기록　교통비 8사토시가 남아 있음', answer:1, why:'돈은 남아 있지만 교통비 담당자가 승인한 요청인지 확인되지 않았습니다.'},
+    {name:'물 구입비 · 2사토시', evidence:'서명 검사　물품비 담당자의 공개키로 확인 성공\n장부 기록　물품비 2사토시는 아직 쓰지 않음', answer:0, why:'담당자의 서명이 맞고 이 돈을 지급한 기록도 없습니다.'}
+  ];
+  let cases=firstSet;
+  function acceptedName() {
+    return cases.find(item=>item.answer===0).name.split(' · ')[0];
+  }
   let current=0, firstTry=0, missed=false, confirmed=false, reviewed=false;
   function display() {
     const item=cases[current];
     const stage=confirmed ? '블록에 담긴 거래' : '블록 후보';
-    el('sample').textContent=item ? (current+1)+'/3 · '+item.name : stage+' · 마이크 대여비 1건';
+    el('sample').textContent=item ? (current+1)+'/3 · '+item.name : stage+' · '+acceptedName()+' 1건';
     return item ? item.evidence : confirmed ? '블록에 포함 · 1회 확인 / 대여비 사용 완료' : '후보에만 포함 · 0회 확인 / 아직 블록 밖';
   }
   el('output').textContent=display();
   return choice => {
     let result;
     if (choice===4) {
+      if (confirmed) cases=cases===firstSet ? secondSet : firstSet;
       current=0; firstTry=0; missed=false; confirmed=false; reviewed=false;
-      result='세 거래를 처음부터 다시 검토합니다.';
+      result='세 거래를 처음부터 검토합니다. 어떤 기록을 근거로 골랐는지 짚어 보세요.';
     } else if (choice===5 && reviewed) {
       current++; reviewed=false; missed=false;
-      result=current===cases.length ? '세 거래 중 마이크 대여비만 통과했어요. 블록에 담아 확인 수를 살펴보세요.' : '새 거래입니다. 두 줄을 읽고 판정하세요.';
+      result=current===cases.length ? '세 거래 중 '+acceptedName()+'만 통과했어요. 블록에 담아 확인 수를 살펴보세요.' : '새 거래입니다. 두 줄을 읽고 판정하세요.';
     } else if (choice===3) {
       if (current<cases.length) result='먼저 남은 거래의 판정과 근거를 선택하세요.';
       else {
         confirmed=true;
-        result='미션 완료 · 첫 시도에 근거까지 맞힌 거래 '+firstTry+'/3건. 대여비 한 건이 이 연습 장부에서 1회 확인됐습니다.';
+        result='미션 완료 · 첫 시도에 근거까지 맞힌 거래 '+firstTry+'/3건. '+acceptedName()+' 한 건이 이 연습 장부에서 1회 확인됐습니다. 다른 거래로도 판단해 보세요.';
       }
     } else if (current===cases.length) {
       result=confirmed ? '미션을 마쳤습니다. 다시 도전할 수 있습니다.' : '세 건 모두 검토했습니다. 승인한 한 건으로 블록을 만드세요.';
@@ -205,6 +215,6 @@ function prepareMission() {
       }
     }
     const judging=current<cases.length && !reviewed;
-    return {output:display(),result,enabled:[judging,judging,judging,current===cases.length && !confirmed,reviewed || missed || current>0,reviewed], labels:{5:current===cases.length-1?'검토 결과 보기':'다음 거래 보기'}};
+    return {output:display(),result,enabled:[judging,judging,judging,current===cases.length && !confirmed,reviewed || missed || current>0,reviewed], labels:{4:confirmed?'다른 거래로 도전':'다시 도전',5:current===cases.length-1?'검토 결과 보기':'다음 거래 보기'}};
   };
 }

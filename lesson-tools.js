@@ -67,6 +67,19 @@
     notice.textContent='이 브라우저는 읽어주기를 지원하지 않습니다.';
     return;
   }
+  const resultsButton=make('button','결과 듣기');
+  resultsButton.type='button';
+  resultsButton.setAttribute('aria-pressed','false');
+  listen.after(resultsButton);
+  function setResults(on) {
+    resultsButton.setAttribute('aria-pressed',String(on));
+    resultsButton.textContent=on?'결과 듣기 끄기':'결과 듣기';
+  }
+  resultsButton.addEventListener('click',()=>{
+    const on=resultsButton.getAttribute('aria-pressed')==='false';
+    setResults(on);
+    if (!on) stop();
+  });
   let session=0, active=false, current=null;
   function finish(message='') {
     active=false;
@@ -88,9 +101,7 @@
         ...Array.from(document.querySelectorAll('.controls section:not([hidden]) h2, .controls section:not([hidden]) > p, .controls section:not([hidden]) legend')).map(el=>el.textContent)];
     return texts.flatMap(text=>text.match(/[^.!?。！？]+[.!?。！？]*/g)||[]).map(s=>s.trim()).filter(Boolean);
   }
-  listen.addEventListener('click',()=>{
-    if (active) {stop();return;}
-    const parts=narration();
+  function speak(parts) {
     if (!parts.length) return;
     const token=++session;
     const korean=engine.getVoices().filter(v=>/^ko(?:[-_]|$)/i.test(v.lang));
@@ -110,7 +121,22 @@
       try {engine.speak(current);} catch {finish('이 기기에서 음성을 재생할 수 없습니다.');}
     }
     speakPart(0);
+  }
+  listen.addEventListener('click',()=>{
+    if (active) {stop();return;}
+    setResults(true);
+    speak(narration());
   });
+  const feedback=document.querySelectorAll('#result,#guide-feedback,#feedback,#observation');
+  const observer=new MutationObserver(changes=>{
+    if (resultsButton.getAttribute('aria-pressed')!=='true') return;
+    const target=changes.map(change=>change.target).reverse().find(node=>node.getClientRects().length);
+    if (!target?.textContent.trim()) return;
+    stop();
+    speak([target.textContent]);
+  });
+  for (const node of feedback) observer.observe(node,{childList:true});
+
   window.addEventListener('pagehide',()=>{if(active) stop();});
   document.querySelector('.controls nav')?.addEventListener('click',()=>{if(active) stop();});
 })();
