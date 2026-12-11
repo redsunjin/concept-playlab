@@ -10,7 +10,7 @@ const catalog = [{
   ],
   lessons: [
     {title:'암호의 회전판', question:'같은 키로 글자를 바꾸고 되돌려 보세요.', url:'./index.html'},
-    {title:'대칭키 · 비밀 메시지', question:'같은 서버에서 열쇠만 바꾸면 쪽지를 읽을 수 있을까?', url:'./crypto.html?lesson=keys'},
+    {title:'대칭키 · 비밀 메시지', question:'내가 쓴 약속 쪽지는 어떤 열쇠로 열릴까?', url:'./crypto.html?lesson=keys'},
     {title:'해시 · 파일의 지문', question:'온도 기록 한 글자를 바꾸면 파일 지문은 어떻게 달라질까?', url:'./crypto.html?lesson=hash'},
     {title:'공개키와 전자서명 · 앱 업데이트', question:'문구 또는 공개키가 달라져도 서명이 유효할까?', url:'./crypto.html?lesson=sign'},
     {title:'같은 코인을 두 번 보낸다면', question:'같은 돈을 두 팀에 보내겠다고 서명하면 누가 받을까?', url:'./crypto.html?lesson=spend'},
