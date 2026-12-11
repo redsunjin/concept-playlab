@@ -116,8 +116,12 @@ a{color:var(--blue)}[hidden]{display:none!important}
 #nonce-comparison tbody td:nth-child(3) {font-family:monospace}
 #nonce-comparison strong {color:var(--blue);text-decoration:underline}
 
-#note-editor {font-weight:650}
-#note-text {display:block;width:100%;box-sizing:border-box;min-height:46px;margin:6px 0 12px;padding:8px;font:inherit;border:1px solid var(--line);border-radius:6px}
-.modern:has(#note-editor:not([hidden])) .sample {min-width:0}
-.modern:has(#note-editor:not([hidden])) #sample {display:block;overflow-wrap:anywhere;max-height:4.8em;overflow:auto;font:1rem/1.5 monospace}
-.modern:has(#note-editor:not([hidden])) #output {white-space:pre-wrap;overflow-wrap:anywhere}
+/* Keep the recipient's note next to the keys on every screen. */
+.note-lab {display:block;max-width:760px;margin-inline:auto}
+.note-lab .instrument {display:none}
+.note-lab .controls {padding:clamp(16px,3vw,32px)}
+#note-card {background:#eff5f2;border:1px solid #c9d7d1;border-radius:8px;padding:12px 14px;margin:12px 0}
+#note-editor,#note-received strong {font-weight:650}
+#note-text,#note-received #output {display:block;width:100%;min-height:48px;margin-top:6px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:white;color:var(--ink);font:inherit}
+#note-received #output {white-space:pre-wrap;overflow-wrap:anywhere}
+.note-lab #sample {display:block;overflow-wrap:anywhere;font:1rem/1.5 monospace}
