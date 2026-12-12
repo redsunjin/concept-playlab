@@ -2,7 +2,12 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>생활 속 암호 · 개념 플레이랩</title><link rel="stylesheet" href="./lab.css"><script defer src="./bitcoin.js"></script><script defer src="./crypto.js"></script><script defer src="./catalog.js"></script><script defer src="./lesson-tools.js"></script></head>
 <body><header><div class="wrap bar"><a class="brand" href="./index.html"><span class="logo" aria-hidden="true">◒</span>개념 플레이랩</a><a class="section-name" href="./series.html#bitcoin-crypto">비트코인과 암호 · 목차</a></div></header>
 <main class="wrap"><div id="lesson-nav"></div><div class="intro"><p class="kicker" id="chapter">생활 속 암호</p><h1 id="title">생활 속 암호</h1><p id="question"></p></div>
-<div class="lab modern"><section class="instrument" aria-labelledby="specimen"><h2 id="specimen"></h2><div class="sample"><small id="sample-label"></small><strong id="sample"></strong></div><div class="sample"><small id="output-label"></small><code id="output">준비 중</code></div></section>
+<div class="lab modern"><section class="instrument" aria-labelledby="specimen"><h2 id="specimen"></h2><div class="sample"><small id="sample-label"></small><strong id="sample"></strong></div><div id="key-flow" hidden>
+  <div><b>개발자의 개인키</b><span>버전 2에 서명</span></div>
+  <span aria-hidden="true">→</span>
+  <div><b id="checking-key">개발자의 공개키</b><span id="checked-text">서명 검사</span></div>
+</div>
+<div class="sample"><small id="output-label"></small><code id="output">준비 중</code></div></section>
 <section class="controls"><h2 id="task"></h2><p id="prompt"></p><div id="note-card" hidden>
 <label id="note-editor">친구에게 보낼 쪽지<input id="note-text" type="text" maxlength="100" value="토요일에 만나요." autocomplete="off"></label>
 <div id="note-received" hidden><strong>친구에게 도착한 쪽지</strong></div>
@@ -12,6 +17,33 @@
 <tbody><tr id="manual-attempt"><th scope="row">직접</th><td>—</td><td>—</td><td>대기</td></tr>
 <tr id="auto-attempt"><th scope="row">자동</th><td>—</td><td>—</td><td>대기</td></tr></tbody></table><div id="options" role="group" aria-labelledby="task"></div><p role="status" id="result">실험을 준비하고 있습니다.</p>
 <table id="attempts" hidden><caption>A의 최근 시도 · 지문 앞 8자리</caption><thead><tr><th scope="col">숫자</th><th scope="col">지문</th><th scope="col">판정</th></tr></thead><tbody></tbody></table></section></div>
+<section id="transfer-lab" aria-labelledby="send-title" hidden>
+  <h2 id="send-title">송금 기록을 베끼면 돈도 가져갈 수 있을까?</h2>
+  <p>민지가 수아에게 축제비를 보냅니다. 지후가 공개된 송금 기록을 복사해서 받는 사람을 바꾸면 어떻게 될까요?</p>
+  <div class="lab">
+    <div class="instrument">
+      <strong id="payment">민지 → 수아 · 6사토시</strong>
+      <ol id="payment-trail">
+        <li>민지의 서명 <span>대기</span></li>
+        <li>서명과 지출 기록 <span>대기</span></li>
+        <li>새 블록의 지문 <span>대기</span></li>
+        <li>수아의 장부 <span>대기</span></li>
+        <li>지후의 장부 <span>대기</span></li>
+      </ol>
+    </div>
+    <div class="controls">
+      <p id="send-result" role="status">민지가 쓸 수 있는 6사토시가 한 건 있습니다. 먼저 민지의 개인키로 송금 내용에 서명하세요.</p>
+      <div class="send-actions">
+        <button id="send-step" class="action" type="button">송금에 서명하기</button>
+        <button id="change-recipient" type="button" hidden>받는 사람을 지후로 바꿔 보기</button>
+        <button id="send-reset" type="button" disabled>처음부터</button>
+      </div>
+    </div>
+  </div>
+  <details><summary>이 실험에서는 무엇을 계산하나요?</summary>
+    <p>브라우저가 연습용 키를 만들어 송금에 서명하고, 6편과 같은 방식으로 첫 글자가 0인 지문을 찾습니다. 두 참여자의 장부는 이 화면에서 따로 검사합니다. 실제 비트코인에서는 여러 컴퓨터가 블록과 거래를 검증합니다. 여기서는 수수료와 여러 블록이 경쟁하는 상황을 생략했습니다.</p>
+  </details>
+</section>
 <section class="lesson-reading"><h2>실험에서 알 수 있는 것</h2><p id="takeaway"></p><details><summary>원리 더 알아보기</summary><p id="theory"></p></details><h3 id="case-title"></h3><p id="case"></p><h3>이 경우에는 어떨까요?</h3><p id="transfer"></p><details><summary>해설 확인</summary><p id="answer"></p></details></section>
 <section class="sources" id="sources"><h2>학습 자료와 출처</h2><ol id="references"></ol></section>
 
