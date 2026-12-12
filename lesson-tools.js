@@ -42,6 +42,14 @@
 
   const sources = document.querySelector('#sources');
   const entries = sources.querySelectorAll('li');
+  const nextLesson = published[index+1];
+  if (lesson.bridge && nextLesson) {
+    const bridge = make('a','');
+    bridge.className = 'lesson-bridge';
+    bridge.href = nextLesson.url;
+    bridge.append(make('span',lesson.bridge),make('strong','다음 실험 · '+nextLesson.title+' →'));
+    sources.before(bridge);
+  }
   for (const link of sources.querySelectorAll('a[href^="https:"]')) {
     link.target='_blank';
     link.rel='noopener noreferrer';
@@ -60,7 +68,13 @@
   notice.className='speech-note';
   notice.setAttribute('role','status');
   tools.append(listen,jump,notice);
-  document.querySelector('.intro').after(tools);
+  const intro = document.querySelector('.intro');
+  intro.after(tools);
+  if (requested==='mission') {
+    const direct = make('a','송금 실험으로 이동 ↓');
+    direct.href='#transfer-lab';
+    tools.append(direct);
+  }
   const engine=window.speechSynthesis;
   if (!engine || typeof window.SpeechSynthesisUtterance!=='function') {
     listen.disabled=true;
@@ -80,6 +94,16 @@
     setResults(on);
     if (!on) stop();
   });
+  const reading = document.querySelector('.lesson-reading');
+  const recap = make('button','▶ 정리 듣기');
+  if (reading) {
+    recap.type = 'button';
+    recap.addEventListener('click',()=>{
+      if (active) {stop();return;}
+      speak(sentences(['takeaway','case-title','case','transfer'].map(id=>document.getElementById(id).textContent)));
+    });
+    reading.querySelector('h2').after(recap);
+  }
   let session=0, active=false, current=null;
   function finish(message='') {
     active=false;
@@ -87,19 +111,30 @@
     listen.textContent='▶ 설명 듣기';
     listen.setAttribute('aria-pressed','false');
     notice.textContent=message;
+    recap.textContent='▶ 정리 듣기';
   }
   function stop() {
     session++;
     engine.cancel();
     finish();
   }
-  function narration() {
-    const texts = file==='crypto.html'
-      ? ['#title','#question','#task','#prompt','#takeaway','#case-title','#case','#transfer']
-          .map(selector=>document.querySelector(selector)?.textContent || '')
-      : ['암호의 회전판. 글자를 몇 칸 옮기면 메시지가 어떻게 달라질까요?',
-        ...Array.from(document.querySelectorAll('.controls section:not([hidden]) h2, .controls section:not([hidden]) > p, .controls section:not([hidden]) legend')).map(el=>el.textContent)];
+  function sentences(texts) {
     return texts.flatMap(text=>text.match(/[^.!?。！？]+[.!?。！？]*/g)||[]).map(s=>s.trim()).filter(Boolean);
+  }
+  function narration() {
+    const texts = [intro.querySelector('h1').textContent,intro.querySelector('p:last-child').textContent];
+    const instructions = file==='crypto.html'
+      ? '#task, #prompt'
+      : '.controls section:not([hidden]) h2, .controls section:not([hidden]) > p, .controls section:not([hidden]) legend';
+    for (const node of document.querySelectorAll(instructions)) texts.push(node.textContent);
+    if (requested==='mission') {
+      texts.push(document.getElementById('sample').textContent,document.getElementById('output').textContent);
+    }
+    const choices = Array.from(document.querySelectorAll('main > .lab .controls button:enabled'))
+      .filter(button=>button.getClientRects().length && !button.closest('nav'))
+      .map(button=>button.textContent.replace('→','').trim());
+    if (choices.length) texts.push('선택할 수 있는 버튼은 '+choices.join(', ')+'입니다.');
+    return sentences(texts);
   }
   function speak(parts) {
     if (!parts.length) return;
@@ -108,6 +143,7 @@
     const voice=korean.find(v=>v.localService) || korean[0];
     active=true;
     listen.textContent='■ 듣기 중지';
+    recap.textContent='■ 듣기 중지';
     listen.setAttribute('aria-pressed','true');
     notice.textContent='';
     function speakPart(i) {
@@ -127,13 +163,22 @@
     setResults(true);
     speak(narration());
   });
-  const feedback=document.querySelectorAll('#result,#guide-feedback,#feedback,#observation');
+  const feedback=document.querySelectorAll('#result,#send-result,#guide-feedback,#feedback,#observation');
   const observer=new MutationObserver(changes=>{
     if (resultsButton.getAttribute('aria-pressed')!=='true') return;
     const target=changes.map(change=>change.target).reverse().find(node=>node.getClientRects().length);
     if (!target?.textContent.trim()) return;
     stop();
-    speak([target.textContent]);
+    const parts=[target.textContent];
+    if (requested==='mission' && target.id==='result') {
+      parts.push(document.getElementById('sample').textContent,document.getElementById('output').textContent);
+    }
+    if (target.id==='send-result') {
+      parts.push(document.getElementById('send-step').textContent);
+      const alternative=document.getElementById('change-recipient');
+      if (!alternative.hidden) parts.push(alternative.textContent);
+    }
+    speak(parts);
   });
   for (const node of feedback) observer.observe(node,{childList:true});
 

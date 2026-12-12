@@ -11,7 +11,7 @@ const lessons = {
     takeaway:'잠긴 쪽지는 그대로 복사할 수 있습니다. 그 안의 약속을 읽으려면 잠글 때 쓴 열쇠가 필요합니다. 같은 비밀 열쇠로 잠그고 여는 방식을 대칭키 암호라고 합니다.',
     theory:'암호화는 원문과 키로 암호문을 만드는 계산입니다. 대칭키 방식에서는 보내는 쪽과 받는 쪽이 같은 비밀 키를 사용합니다. 여기서는 브라우저가 만든 AES 키로 메시지를 잠그고, 선택한 키로 실제 복호화를 시도합니다. AES-GCM은 내용이 바뀌었는지도 함께 검사합니다.',
     caseTitle:'검색창에 쓴 말은 누가 읽을까?',
-    example:'Signal 같은 종단간 암호화 메신저에서는 서버를 거친 쪽지를 친구 기기에서 엽니다. 검색창에 쓴 질문은 검색 사이트에 도착해야 답을 받을 수 있습니다. HTTPS는 내 브라우저에서 그 사이트까지 가는 길을 보호합니다.',
+    example:'Signal 같은 종단간 암호화 메신저에서는 중간에 쪽지를 전달하는 컴퓨터가 내용을 읽을 수 없어요. 쪽지를 받은 친구의 기기에서 열어 봅니다. 검색창에 쓴 질문은 검색 사이트에 도착해야 답을 받을 수 있습니다. HTTPS는 내 브라우저에서 그 사이트까지 가는 길을 보호합니다.',
     transfer:'다른 친구가 잠긴 쪽지를 그대로 전달받았습니다. 내용을 읽으려면 무엇이 더 필요할까요?',
     answer:'그 쪽지를 잠글 때 쓴 비밀 열쇠가 필요합니다. 쪽지를 복사해도 열쇠까지 생기지는 않습니다.',
     refs:[
@@ -24,8 +24,8 @@ const lessons = {
     chapter:'03 · 해시 함수',title:'파일 한 글자가 바뀌었다면?',
     question:'동아리 친구 둘이 같은 이름의 온도 기록을 보냈습니다. 안에 든 내용도 같은지 어떻게 살펴볼까요?',
     specimen:'온도 기록 파일',label:'지금 검사하는 기록',sample:'기온 21도',output:'선택한 파일의 SHA-256 · 전체 64자리',
-    task:'온도를 1도 바꿔 보세요',prompt:'지문은 파일 내용으로 계산한 값입니다. 21도를 22도로 바꾸면 아래 두 지문은 몇 자리나 달라질까요?',
-    takeaway:'기록이 달라지면 지문을 비교해 알아챌 수 있습니다. 두 지문이 다르면 파일 내용도 다릅니다. 이렇게 계산한 지문이 해시값입니다.',
+    task:'온도를 1도 바꿔 보세요',prompt:'지문은 파일 내용으로 계산한 값입니다. 21도를 22도로 바꾸면 두 지문은 몇 자리나 달라질까요?',
+    takeaway:'2편의 쪽지는 열쇠로 원문을 되찾았죠. 여기서 만든 지문을 해시값이라고 합니다. 지문은 두 파일을 비교할 때 씁니다. 같은 방법으로 계산한 두 지문이 다르면 파일의 내용도 다릅니다.',
     choices:['21도로 되돌리기','22도로 바꾸기'], hint:'원본 지문을 기준으로 삼으세요. 22도로 바꾼 뒤 다시 21도로 돌려볼 수 있습니다.',
     theory:'해시 함수는 데이터를 정해진 길이의 값으로 바꿉니다. SHA-256의 결과는 256비트이고 화면에서는 16진수 64자리로 표시합니다. 같은 입력은 항상 같은 값을 냅니다. 서로 다른 해시가 나오면 두 입력은 반드시 다릅니다. 반대로 길이가 한정된 해시에는 서로 다른 입력이 같은 값이 되는 경우도 있습니다. 해시값에는 원문을 열어 보는 복호화 키가 없습니다.',
     caseTitle:'다운로드 페이지의 체크섬',
@@ -55,6 +55,18 @@ const lesson = lessons[id];
 const el = name => document.getElementById(name);
 const bytes = text => new TextEncoder().encode(text);
 const hex = buffer => Array.from(new Uint8Array(buffer), b=>b.toString(16).padStart(2,'0')).join('');
+
+// Shared by the signature, ledger and transfer experiments.
+const signingAlgorithm = {name:'ECDSA',hash:'SHA-256'};
+function newSigningPair() {
+  return crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},false,['sign','verify']);
+}
+function signText(key,text) {
+  return crypto.subtle.sign(signingAlgorithm,key,bytes(text));
+}
+function verifyText(key,signature,text) {
+  return crypto.subtle.verify(signingAlgorithm,key,signature,bytes(text));
+}
 
 async function prepareExperiment() {
   if (lesson.prepare) return lesson.prepare();
@@ -143,14 +155,13 @@ async function prepareExperiment() {
       return {sample,output:actual,result:actual===reference?'원본 지문과 일치합니다. 같은 입력으로 같은 값을 얻었습니다.':'원본 지문과 다릅니다. 숫자 하나를 고쳤는데 64자리 중 '+changed+'자리가 달라졌습니다. 21도로 되돌려 보세요.'};
     };
   }
-  const newPair = () => api.generateKey({name:'ECDSA',namedCurve:'P-256'},false,['sign','verify']);
-  const [author,other] = await Promise.all([newPair(),newPair()]);
-  const algorithm = {name:'ECDSA',hash:'SHA-256'};
-  const signature = await api.sign(algorithm,author.privateKey,bytes(lesson.sample));
+  const [author,other] = await Promise.all([newSigningPair(),newSigningPair()]);
+  const signature = await signText(author.privateKey,lesson.sample);
+  el('key-flow').hidden = false;
   el('output').textContent = lesson.sample;
   return async i => {
     const documentText = i===1?'음악 앱 버전 3':lesson.sample;
-    const verified = await api.verify(algorithm,i===2?other.publicKey:author.publicKey,signature,bytes(documentText));
+    const verified = await verifyText(i===2?other.publicKey:author.publicKey,signature,documentText);
     return {output:documentText+' · '+(i===2?'다른 사람의 공개키':'개발자의 공개키'),result:verified?'서명 유효 · 버전 2에 붙은 서명을 개발자의 공개키로 확인했습니다.':i===1?'서명 불일치 · 버전 3은 이 서명이 승인한 문구가 아닙니다.':'서명 불일치 · 같은 문구라도 짝이 다른 공개키로는 검증에 실패합니다.'};
   };
 }
@@ -182,6 +193,12 @@ async function start() {
         try {
           const value=await run(i);
           if(request!==latest)return;
+          if (id==='sign') {
+            el('checking-key').textContent = i===2 ? '다른 사람의 공개키' : '개발자의 공개키';
+            el('checking-key').classList.toggle('changed',i===2);
+            el('checked-text').textContent = i===1 ? '버전 3 검사' : '버전 2 검사';
+            el('checked-text').classList.toggle('changed',i===1);
+          }
           el('output').textContent=value.output;
           if(value.sample) el('sample').textContent=value.sample;
           el('result').textContent=value.result;
