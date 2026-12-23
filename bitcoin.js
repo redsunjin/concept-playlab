@@ -59,11 +59,11 @@ function prepareSpend() {
   return choice => {
     if (choice === 2) {
       recipient = undefined;
-      return {output:initial, result:'처음 장부입니다. 이번에는 다른 팀부터 선택해 보세요.'};
+      return {cue:'spend-intro',output:initial, result:'처음 장부입니다. 이번에는 다른 팀부터 선택해 보세요.'};
     }
-    if (recipient) return {output:recipient+' · 10사토시 / 원래 축제비는 사용 완료', result:'거절 · 준비팀이 쓰려던 축제비는 이미 '+recipient+'에 보냈습니다. 장부를 되돌려 반대 순서도 시험해 보세요.'};
+    if (recipient) return {cue:'spend-used',output:recipient+' · 10사토시 / 원래 축제비는 사용 완료', result:'거절 · 준비팀이 쓰려던 축제비는 이미 '+recipient+'에 보냈습니다. 장부를 되돌려 반대 순서도 시험해 보세요.'};
     recipient = teams[choice];
-    return {output:recipient+' · 10사토시 / 원래 축제비는 사용 완료', result:'기록 완료 · 이제 '+recipient+'가 이 돈을 쓸 수 있습니다. 준비팀이 같은 돈을 한 번 더 보내면 어떻게 될까요?'};
+    return {cue:choice===0?'spend-photo':'spend-broadcast',output:recipient+' · 10사토시 / 원래 축제비는 사용 완료', result:'기록 완료 · 이제 '+recipient+'가 이 돈을 쓸 수 있습니다. 준비팀이 같은 돈을 한 번 더 보내면 어떻게 될까요?'};
   };
 }
 
@@ -96,14 +96,14 @@ async function prepareChain() {
   function searching() {
     return a !== original && !a.hash.startsWith('0');
   }
-  function show(result) {
+  function show(result, cue = 'chain-intro') {
     const linked = a.hash === b.previous;
     const status = linked ? '내 장부 · 연결됨' : '내 장부 · 연결 끊김';
     input.disabled = !searching();
     el('sample').textContent = a.record+'사토시 · 숫자 '+a.nonce;
     return {
       output:status+'\n'+signatureStatus+'\n지금 A의 지문　'+a.hash.slice(0,8)+'\nB에 적힌 A 지문　'+b.previous.slice(0,8),
-      result,
+      result, cue,
       enabled:[a===original,searching(),searching() && tries>0,!linked && !searching(),a!==original]
     };
   }
@@ -144,7 +144,7 @@ async function prepareChain() {
       a=edited;
       signatureStatus='7사토시 · 서명 검사 전';
       input.value=String(a.nonce+1);
-      return show('두 지문이 달라졌어요. 이번엔 금액을 그대로 두고 시험할 숫자를 바꿔 지문이 0으로 시작하는지 보세요.');
+      return show('두 지문이 달라졌어요. 이번엔 금액을 그대로 두고 시험할 숫자를 바꿔 지문이 0으로 시작하는지 보세요.', 'chain-change');
     }
     if (choice===3) {
       const valid = await verifyText(sender.publicKey,signature,a.record);
@@ -152,10 +152,10 @@ async function prepareChain() {
       signatureStatus=valid ? '서명 일치' : '서명 불일치 · 블록 거절';
       return show(valid
         ? '내 장부의 연결과 송금 서명이 모두 맞습니다.'
-        : '내 장부는 다시 연결됐지만 서명 검사에 실패했어요. 6사토시에 한 서명으로는 7사토시를 보낼 수 없어서 다른 참여자는 이 블록을 거절합니다.');
+        : '내 장부는 다시 연결됐지만 서명 검사에 실패했어요. 6사토시에 한 서명으로는 7사토시를 보낼 수 없어서 다른 참여자는 이 블록을 거절합니다.', valid ? 'chain-recap' : 'chain-end');
     }
     if (!input.value || !input.validity.valid) {
-      return show('0부터 999999 사이의 정수를 입력하세요.');
+      return show('0부터 999999 사이의 정수를 입력하세요.', 'chain-number');
     }
     let nonce=input.valueAsNumber;
     do {
@@ -165,26 +165,26 @@ async function prepareChain() {
       else if (passed) displayAttempt('auto-attempt',a);
       if (passed) {
         input.value=String(a.nonce);
-        return show('A 작업 통과 · 숫자 '+a.nonce+'의 지문은 0으로 시작합니다. 총 '+tries+'번 시험했습니다. A는 통과했는데 B는 왜 아직 끊겨 있을까요? 위에 표시된 두 지문을 비교한 뒤 B를 다시 연결하세요.');
+        return show('A 작업 통과 · 숫자 '+a.nonce+'의 지문은 0으로 시작합니다. 총 '+tries+'번 시험했습니다. A는 통과했는데 B는 왜 아직 끊겨 있을까요? 위에 표시된 두 지문을 비교한 뒤 B를 다시 연결하세요.', 'chain-pass');
       }
       nonce=(nonce+1)%1000000;
     } while (choice===2);
     input.value=String(nonce);
-    return show('실패 · 숫자 '+a.nonce+'의 지문은 '+a.hash[0]+'로 시작합니다. 다른 숫자를 시험해 보세요.');
+    return show('실패 · 숫자 '+a.nonce+'의 지문은 '+a.hash[0]+'로 시작합니다. 다른 숫자를 시험해 보세요.', 'chain-fail');
   };
 }
 
 function prepareMission() {
   setupTransfer();
   const firstSet = [
-    {name:'사진 인화비 · 4사토시', evidence:'서명 검사　인화비 담당자의 공개키로 확인 실패\n장부 기록　인화비 4사토시가 남아 있음', answer:1, why:'인화비는 남아 있지만 돈을 쓸 사람의 서명이 맞지 않아요.'},
-    {name:'마이크 대여비 · 6사토시', evidence:'서명 검사　대여비 담당자의 공개키로 확인 성공\n장부 기록　대여비 6사토시가 남아 있음', answer:0, why:'대여비가 남아 있고 지출 권한자의 서명도 맞습니다.'},
-    {name:'포스터 값 · 3사토시', evidence:'서명 검사　인쇄비 담당자의 공개키로 확인 성공\n장부 기록　이 3사토시는 어제 인쇄소에 지급', answer:2, why:'서명은 맞지만 인쇄비는 이미 장부에서 사용됐습니다.'}
+    {cue:'mission-photo', name:'사진 인화비 · 4사토시', evidence:'서명 검사　인화비 담당자의 공개키로 확인 실패\n장부 기록　인화비 4사토시가 남아 있음', answer:1, why:'인화비는 남아 있지만 돈을 쓸 사람의 서명이 맞지 않아요.'},
+    {cue:'mission-mic', name:'마이크 대여비 · 6사토시', evidence:'서명 검사　대여비 담당자의 공개키로 확인 성공\n장부 기록　대여비 6사토시가 남아 있음', answer:0, why:'대여비가 남아 있고 지출 권한자의 서명도 맞습니다.'},
+    {cue:'mission-poster', name:'포스터 값 · 3사토시', evidence:'서명 검사　인쇄비 담당자의 공개키로 확인 성공\n장부 기록　이 3사토시는 어제 인쇄소에 지급', answer:2, why:'서명은 맞지만 인쇄비는 이미 장부에서 사용됐습니다.'}
   ];
   const secondSet = [
-    {name:'도시락 값 · 5사토시', evidence:'서명 검사　식비 담당자의 공개키로 확인 성공\n장부 기록　이 5사토시는 아침에 식당에 지급', answer:2, why:'담당자가 승인했어도 식당에 이미 보낸 돈은 또 쓸 수 없습니다.'},
-    {name:'버스비 · 8사토시', evidence:'서명 검사　교통비 담당자의 공개키로 확인 실패\n장부 기록　교통비 8사토시가 남아 있음', answer:1, why:'돈은 남아 있지만 교통비 담당자가 승인한 요청인지 확인되지 않았습니다.'},
-    {name:'물 구입비 · 2사토시', evidence:'서명 검사　물품비 담당자의 공개키로 확인 성공\n장부 기록　물품비 2사토시는 아직 쓰지 않음', answer:0, why:'담당자의 서명이 맞고 이 돈을 지급한 기록도 없습니다.'}
+    {cue:'mission-lunch', name:'도시락 값 · 5사토시', evidence:'서명 검사　식비 담당자의 공개키로 확인 성공\n장부 기록　이 5사토시는 아침에 식당에 지급', answer:2, why:'담당자가 승인했어도 식당에 이미 보낸 돈은 또 쓸 수 없습니다.'},
+    {cue:'mission-bus', name:'버스비 · 8사토시', evidence:'서명 검사　교통비 담당자의 공개키로 확인 실패\n장부 기록　교통비 8사토시가 남아 있음', answer:1, why:'돈은 남아 있지만 교통비 담당자가 승인한 요청인지 확인되지 않았습니다.'},
+    {cue:'mission-water', name:'물 구입비 · 2사토시', evidence:'서명 검사　물품비 담당자의 공개키로 확인 성공\n장부 기록　물품비 2사토시는 아직 쓰지 않음', answer:0, why:'담당자의 서명이 맞고 이 돈을 지급한 기록도 없습니다.'}
   ];
   let cases=firstSet;
   function acceptedName() {
@@ -199,7 +199,7 @@ function prepareMission() {
   }
   el('output').textContent=display();
   return choice => {
-    let result;
+    let result, cue;
     if (choice===4) {
       if (confirmed) cases=cases===firstSet ? secondSet : firstSet;
       current=0; firstTry=0; missed=false; confirmed=false; reviewed=false;
@@ -220,14 +220,17 @@ function prepareMission() {
       if (choice===item.answer) {
         if (!missed) firstTry++;
         reviewed=true;
+        cue = ['mission-approved','mission-reject','mission-spent'][item.answer];
         result=item.name+' 판정 정확 · '+item.why;
       } else {
+        cue = ['mission-retry','mission-money','mission-sign'][choice];
         missed=true;
         result='다시 확인 · '+(choice===1?'담당자의 공개키로 검사에 성공했습니다. 이번에는 장부에서 이 돈을 쓴 기록을 찾아보세요.':choice===2?'장부에는 돈이 남아 있습니다. 이 요청을 담당자가 승인했는지도 확인해 보세요.':'두 단서 중 어느 쪽이 승인과 맞지 않는지 찾아보세요. 서명은 확인됐나요? 쓰려는 돈은 남았나요?');
       }
     }
     const judging=current<cases.length && !reviewed;
-    return {output:display(),result,enabled:[judging,judging,judging,current===cases.length && !confirmed,reviewed || missed || current>0,reviewed], labels:{4:confirmed?'다른 거래로 도전':'다시 도전',5:current===cases.length-1?'검토 결과 보기':'다음 거래 보기'}};
+    cue ||= confirmed ? 'mission-done' : cases[current]?.cue || 'mission-block';
+    return {cue,output:display(),result,enabled:[judging,judging,judging,current===cases.length && !confirmed,reviewed || missed || current>0,reviewed], labels:{4:confirmed?'다른 거래로 도전':'다시 도전',5:current===cases.length-1?'검토 결과 보기':'다음 거래 보기'}};
   };
 }
 
@@ -239,6 +242,7 @@ function setupTransfer() {
   const reset = el('send-reset');
   const feedback = el('send-result');
   const initialMessage = feedback.textContent;
+  feedback.dataset.cue = 'send-start';
   const [signed,checked,proof,...copies] = lab.querySelectorAll('li span');
   const input = '축제비 1번';
   const payment = recipient => '민지 → '+recipient+' · 6사토시';
@@ -254,6 +258,7 @@ function setupTransfer() {
     }
     signed.textContent = checked.textContent = proof.textContent = '대기';
     el('payment').textContent = payment('수아');
+    feedback.dataset.cue = 'send-start';
     feedback.textContent = initialMessage;
     step.textContent = '송금에 서명하기';
     change.hidden = true;
@@ -264,6 +269,7 @@ function setupTransfer() {
     sender = await newSigningPair();
     signature = await signText(sender.privateKey,record('수아'));
     signed.textContent = '수아에게 6사토시';
+    feedback.dataset.cue = 'send-signed';
     feedback.textContent = '민지가 수아에게 보내기로 서명했어요. 원래 요청을 검사하거나, 지후로 이름만 바꿔 옛 서명이 통하는지 시험하세요.';
     step.textContent = '원래 요청 검사하기';
     change.hidden = false;
@@ -275,10 +281,12 @@ function setupTransfer() {
     el('payment').textContent = payment(recipient);
     if (!valid) {
       checked.textContent = '서명 불일치';
+      feedback.dataset.cue = 'send-wrong';
       feedback.textContent = '거절됐습니다. 수아에게 보내기로 한 서명은 지후에게 보내는 요청에 쓸 수 없어요. 원래 요청을 검사해 보세요.';
       return;
     }
     if (!participants[0].unspent.has(input)) {
+      feedback.dataset.cue = 'send-reject';
       feedback.textContent = '서명은 여전히 맞지만 민지는 이 6사토시를 이미 보냈어요. 같은 요청을 다시 보내도 두 번째 지급은 거절됩니다.';
       checked.textContent = '재요청 거절 · 이미 사용';
       step.textContent = '새 송금 시작하기';
@@ -287,6 +295,7 @@ function setupTransfer() {
     }
     checked.textContent = '서명 일치 · 미사용';
     change.hidden = true;
+    feedback.dataset.cue = 'send-check';
     feedback.textContent = '서명이 맞고 아직 쓰지 않은 돈입니다. 지금은 0회 확인이에요. 이 거래를 넣고 앞 블록과 연결할 지문을 찾아보세요.';
     step.textContent = '블록 만들기';
     nextAction = buildBlock;
@@ -296,6 +305,7 @@ function setupTransfer() {
     previous = await mine('시작',input);
     candidate = await mine(previous.hash,JSON.stringify([record('수아'),hex(signature)]));
     proof.textContent = candidate.hash.slice(0,8)+'…';
+    feedback.dataset.cue = 'send-block';
     feedback.textContent = '지문이 0으로 시작하는 블록을 찾았습니다. 수아와 지후가 각자 이 블록과 송금 내용을 확인할 차례예요.';
     step.textContent = '두 장부에서 검증하기';
     nextAction = verifyBlock;
@@ -317,6 +327,7 @@ function setupTransfer() {
       peer.unspent.delete(source);
       peer.label.textContent = '수아에게 6 · 1회 확인';
     }
+    feedback.dataset.cue = 'send-done';
     feedback.textContent = '두 장부에 수아의 거래가 기록됐습니다. 지후도 내용을 볼 수 있어요. 같은 서명으로 같은 돈을 한 번 더 보내 볼까요?';
     step.textContent = '같은 요청 다시 보내기';
     nextAction = checkPayment;
@@ -329,6 +340,7 @@ function setupTransfer() {
       await action();
     } catch {
       restart();
+      feedback.dataset.cue = 'error';
       feedback.textContent = '송금 실험을 시작하지 못했습니다. 브라우저에서 페이지를 다시 열어 주세요.';
     } finally {
       step.disabled = change.disabled = false;

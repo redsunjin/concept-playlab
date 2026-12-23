@@ -113,13 +113,13 @@ async function prepareExperiment() {
         field.readOnly = false;
         showRecipient(false);
         field.focus();
-        return {sample:lesson.sample, output:waiting, result:lesson.hint, enabled:editing};
+        return {cue:'note-ready', sample:lesson.sample, output:waiting, result:lesson.hint, enabled:editing};
       }
       if (choice === 0) {
         const note = field.value;
         if (!note.trim()) {
           field.focus();
-          return {output:waiting,result:lesson.feedback.empty,enabled:editing};
+          return {cue:'note-empty',output:waiting,result:lesson.feedback.empty,enabled:editing};
         }
         const params = {name:'AES-GCM',iv:crypto.getRandomValues(new Uint8Array(12))};
         field.readOnly = true;
@@ -131,14 +131,14 @@ async function prepareExperiment() {
           field.readOnly = false;
           throw error;
         }
-        return {sample:hex(sealed.encrypted),output:waiting,result:lesson.feedback.locked,enabled:locked};
+        return {cue:'note-locked',sample:hex(sealed.encrypted),output:waiting,result:lesson.feedback.locked,enabled:locked};
       }
       try {
         const clear = await api.decrypt(sealed.params,choice===1?shared:other,sealed.encrypted);
-        return {output:new TextDecoder().decode(clear),result:lesson.feedback.opened,enabled:locked};
+        return {cue:'note-open',output:new TextDecoder().decode(clear),result:lesson.feedback.opened,enabled:locked};
       } catch(error) {
         if (error.name !== 'OperationError') throw error;
-        return {output:'열리지 않았어요. 이 열쇠로는 내용을 읽을 수 없어요.',result:lesson.feedback.wrong,enabled:locked};
+        return {cue:'note-wrong',output:'열리지 않았어요. 이 열쇠로는 내용을 읽을 수 없어요.',result:lesson.feedback.wrong,enabled:locked};
       }
     };
   }
@@ -158,7 +158,7 @@ async function prepareExperiment() {
       const sample = i===0 ? lesson.sample : '기온 22도';
       const actual = await digest(sample);
       const changed = [...actual].filter((digit,index)=>digit!==reference[index]).length;
-      return {sample,output:actual,result:actual===reference?'원본 지문과 일치합니다. 같은 입력으로 같은 값을 얻었습니다.':'원본 지문과 다릅니다. 숫자 하나를 고쳤는데 64자리 중 '+changed+'자리가 달라졌습니다. 21도로 되돌려 보세요.'};
+      return {cue:actual===reference?'hash-same':'hash-change',sample,output:actual,result:actual===reference?'원본 지문과 일치합니다. 같은 입력으로 같은 값을 얻었습니다.':'원본 지문과 다릅니다. 숫자 하나를 고쳤는데 64자리 중 '+changed+'자리가 달라졌습니다. 21도로 되돌려 보세요.'};
     };
   }
   const [author,other] = await Promise.all([newSigningPair(),newSigningPair()]);
@@ -168,7 +168,7 @@ async function prepareExperiment() {
   return async i => {
     const documentText = i===1?'음악 앱 버전 3':lesson.sample;
     const verified = await verifyText(i===2?other.publicKey:author.publicKey,signature,documentText);
-    return {output:documentText+' · '+(i===2?'다른 사람의 공개키':'개발자의 공개키'),result:verified?'서명 유효 · 버전 2에 붙은 서명을 개발자의 공개키로 확인했습니다.':i===1?'서명 불일치 · 버전 3은 이 서명이 승인한 문구가 아닙니다.':'서명 불일치 · 같은 문구라도 짝이 다른 공개키로는 검증에 실패합니다.'};
+    return {cue:verified?'sign-ok':i===1?'sign-edit':'sign-key',output:documentText+' · '+(i===2?'다른 사람의 공개키':'개발자의 공개키'),result:verified?'서명 유효 · 버전 2에 붙은 서명을 개발자의 공개키로 확인했습니다.':i===1?'서명 불일치 · 버전 3은 이 서명이 승인한 문구가 아닙니다.':'서명 불일치 · 같은 문구라도 짝이 다른 공개키로는 검증에 실패합니다.'};
   };
 }
 async function start() {
@@ -184,6 +184,7 @@ async function start() {
   let busy = false;
   try {
     const run = await prepareExperiment();
+    el('result').dataset.cue = id==='keys' ? 'note-ready' : id==='mission' ? 'mission-photo' : id+'-intro';
     el('result').textContent=lesson.hint || '조건을 선택하면 계산 결과가 여기에 표시됩니다.';
     for (const [i,label] of lesson.choices.entries()) {
       const button=document.createElement('button');
@@ -207,6 +208,7 @@ async function start() {
           }
           el('output').textContent=value.output;
           if(value.sample) el('sample').textContent=value.sample;
+          el('result').dataset.cue = value.cue || '';
           el('result').textContent=value.result;
           if(value.enabled) {
             const buttons=Array.from(el('options').querySelectorAll('button'));
@@ -220,13 +222,19 @@ async function start() {
               next?.focus({preventScroll:true});
             }
           }
-        } catch {if(request===latest) el('result').textContent='계산을 마치지 못했습니다. 다시 선택해 주세요.';}
+        } catch {
+          if (request===latest) {
+            el('result').dataset.cue = 'error';
+            el('result').textContent='계산을 마치지 못했습니다. 다시 선택해 주세요.';
+          }
+        }
         finally {busy=false;}
       };
       el('options').append(button);
       if (id==='chain' && i===0) button.after(el('nonce-field'),el('nonce-comparison'));
     }
   } catch {
+    el('result').dataset.cue = 'error';
     el('output').textContent='실험 준비 실패';
     el('result').textContent='이 브라우저에서 암호 계산을 시작할 수 없습니다. HTTPS로 공개 페이지를 열어 주세요.';
   }

@@ -67,7 +67,8 @@
   const notice = make('span','');
   notice.className='speech-note';
   notice.setAttribute('role','status');
-  tools.append(listen,jump,notice);
+  const credit = make('small','AI 합성 음성');
+  tools.append(listen,jump,credit,notice);
   const intro = document.querySelector('.intro');
   intro.after(tools);
   if (requested==='mission') {
@@ -75,237 +76,130 @@
     direct.href='#transfer-lab';
     tools.append(direct);
   }
-  // The note may contain personal text. Only authored strings can enter either player.
-  function noteReader(note) {
-    const engine = window.speechSynthesis;
-    const canSpeak = !!engine && typeof window.SpeechSynthesisUtterance === 'function';
-    const results = make('button','결과 듣기');
-    const recap = make('button','▶ 정리 듣기');
-    const example = make('button','사례 듣기');
-    for (const button of [results,recap,example]) button.type = 'button';
-    listen.after(results);
+  const wheel = file === 'index.html';
+  const chapter = wheel ? 'wheel' : id === 'keys' ? 'note' : id;
+  const byId = name => document.getElementById(name);
+  const results = make('button','결과 듣기');
+  const recap = make('button','▶ 정리 듣기');
+  const example = make('button','사례 듣기');
+  for (const button of [results,recap,example]) button.type = 'button';
+  listen.after(results);
+  if (wheel) tools.insertBefore(recap,jump);
+  else {
     document.querySelector('.lesson-reading h2').after(recap);
-    document.getElementById('case-title').after(example);
-    const result = document.getElementById('result');
-    const locked = () => !document.getElementById('note-received').hidden;
-    const introText = '친구에게 쪽지를 보내 볼까요? 화면에 있는 문장을 바꿔도 좋아요. 먼저 쪽지를 잠가 보세요.';
-    const clips = {intro:'./note-intro.mp3', recap:'./note-recap.mp3'};
-    const messages = [note.hint, ...Object.values(note.feedback),
-      '실험을 준비하고 있습니다.', '계산을 마치지 못했습니다. 다시 선택해 주세요.',
-      '이 브라우저에서 암호 계산을 시작할 수 없습니다. HTTPS로 공개 페이지를 열어 주세요.'];
-    const instructions = () => locked()
-      ? '두 열쇠를 하나씩 눌러 보세요. ' + note.choices.slice(1).join(', ') + ' 중에서 고를 수 있어요.'
-      : note.hint;
+    byId('case-title').after(example);
+  }
 
-    let active = null, follow = false;
-    function render() {
-      for (const [button,label] of [[listen,locked() ? '▶ 조작 듣기' : '▶ 설명 듣기'],
-        [recap,'▶ 정리 듣기'],[example,'사례 듣기']]) {
-        const playing = active?.button === button;
-        button.textContent = playing ? '■ 듣기 중지' : label;
-        button.setAttribute('aria-pressed',String(playing));
-      }
-      results.textContent = follow ? '■ 결과 듣기 끄기' : '결과 듣기';
-      results.setAttribute('aria-pressed',String(follow));
-      results.disabled = example.disabled = !canSpeak;
-      listen.disabled = locked() && !canSpeak;
+  const engine = window.speechSynthesis;
+  const player = typeof Audio === 'function' ? new Audio() : null;
+  let active = null, follow = false;
+  const locked = () => chapter === 'note' && !byId('note-received').hidden;
+  function render() {
+    for (const [button,label] of [[listen,locked() ? '▶ 조작 듣기' : '▶ 설명 듣기'],
+      [recap,'▶ 정리 듣기'],[example,'사례 듣기']]) {
+      const playing = active?.button === button;
+      button.textContent = playing ? '■ 듣기 중지' : label;
+      button.setAttribute('aria-pressed',String(playing));
     }
-    function stop(keepFollowing = false) {
-      const last = active;
-      active = null;
-      follow = keepFollowing === true && follow;
-      notice.textContent = '';
-      if (last?.audio) {
-        last.audio.onended = last.audio.onerror = null;
-        last.audio.pause();
-        last.audio.removeAttribute('src');
-        last.audio.load();
-      }
-      if (last?.speech) engine.cancel();
-      render();
+    results.textContent = follow ? '■ 결과 듣기 끄기' : '결과 듣기';
+    results.setAttribute('aria-pressed',String(follow));
+  }
+  function stop(keepFollowing = false) {
+    const last = active;
+    active = null;
+    if (!keepFollowing) follow = false;
+    notice.textContent = '';
+    if (player && last) {
+      player.onplaying = player.onended = player.onerror = null;
+      player.pause();
+      player.removeAttribute('src');
+      player.load();
     }
-    function play(button,text,clip) {
-      stop();
-      const turn = {button};
-      active = turn;
-      follow = button === results;
-      render();
-      function finish(failed = false) {
-        if (active !== turn) return;
-        active = null;
-        if (failed) {
-          follow = false;
-          notice.textContent = '소리를 재생할 수 없어요. 화면의 설명을 읽어 주세요.';
-        }
-        render();
-      }
-      function speak() {
-        if (active !== turn || turn.speech) return;
-        if (!canSpeak) return finish(true);
-        try {
-          const speech = turn.speech = new SpeechSynthesisUtterance(text);
-          speech.lang = 'ko-KR';
-          const voices = engine.getVoices().filter(v => /^ko(?:[-_]|$)/i.test(v.lang));
-          const voice = voices.find(v => v.localService) || voices[0];
-          if (voice) speech.voice = voice;
-          speech.onend = () => finish();
-          speech.onerror = () => finish(true);
-          engine.speak(speech);
-        } catch { finish(true); }
-      }
-      if (!clip || typeof Audio !== 'function') return speak();
-      let audio;
-      try { audio = turn.audio = new Audio(clip); } catch { return speak(); }
-      function fallback() {
-        if (active !== turn || turn.audio !== audio) return;
-        turn.audio = null;
-        audio.onended = audio.onerror = null;
-        audio.pause();
-        // An interrupted clip must never start over in the browser voice.
-        if (audio.currentTime > 0) finish(true);
-        else speak();
-      }
-      audio.onended = () => { if (turn.audio === audio) finish(); };
-      audio.onerror = fallback;
-      try { audio.play()?.catch(fallback); } catch { fallback(); }
-    }
-    function readResult() {
-      const message = messages.find(value => value === result.textContent);
-      if (!message) return stop();
-      const actions = message === note.feedback.locked ? ' ' + instructions() : '';
-      play(results,message + actions);
-    }
-    listen.onclick = () => {
-      if (active?.button === listen) return stop();
-      if (locked()) play(listen,instructions());
-      else play(listen,introText,clips.intro);
-    };
-    results.onclick = () => follow ? stop() : readResult();
-    recap.onclick = () => active?.button === recap ? stop() : play(recap,note.takeaway,clips.recap);
-    example.onclick = () => active?.button === example ? stop()
-      : play(example,[note.caseTitle,note.example.replace('HTTPS','에이치 티 티 피 에스'),note.transfer].join(' '));
-    new MutationObserver(() => {
-      if (follow) readResult();
-      else render();
-    }).observe(result,{childList:true});
-    document.getElementById('options').addEventListener('click',event => {
-      if (!event.target.closest('button')) return;
-      stop(true);
-    },true);
-    window.addEventListener('pagehide',() => stop());
-    document.addEventListener('visibilitychange',() => { if (document.hidden) stop(); });
+    if (last?.speech) engine.cancel();
     render();
   }
 
-  if (file === 'crypto.html' && id === 'keys') return noteReader(lessons.keys);
-
-  const engine=window.speechSynthesis;
-  if (!engine || typeof window.SpeechSynthesisUtterance!=='function') {
-    listen.disabled=true;
-    notice.textContent='이 브라우저는 읽어주기를 지원하지 않습니다.';
-    return;
-  }
-  const resultsButton=make('button','결과 듣기');
-  resultsButton.type='button';
-  resultsButton.setAttribute('aria-pressed','false');
-  listen.after(resultsButton);
-  function setResults(on) {
-    resultsButton.setAttribute('aria-pressed',String(on));
-    resultsButton.textContent=on?'결과 듣기 끄기':'결과 듣기';
-  }
-  resultsButton.addEventListener('click',()=>{
-    const on=resultsButton.getAttribute('aria-pressed')==='false';
-    setResults(on);
-    if (!on) stop();
-  });
-  const reading = document.querySelector('.lesson-reading');
-  const recap = make('button','▶ 정리 듣기');
-  if (reading) {
-    recap.type = 'button';
-    recap.addEventListener('click',()=>{
-      if (active) {stop();return;}
-      speak(sentences(['takeaway','case-title','case','transfer'].map(id=>document.getElementById(id).textContent)));
-    });
-    reading.querySelector('h2').after(recap);
-  }
-  let session=0, active=false, current=null;
-  function finish(message='') {
-    active=false;
-    current=null;
-    listen.textContent='▶ 설명 듣기';
-    listen.setAttribute('aria-pressed','false');
-    notice.textContent=message;
-    recap.textContent='▶ 정리 듣기';
-  }
-  function stop() {
-    session++;
-    engine.cancel();
-    finish();
-  }
-  function sentences(texts) {
-    return texts.flatMap(text=>text.match(/[^.!?。！？]+[.!?。！？]*/g)||[]).map(s=>s.trim()).filter(Boolean);
-  }
-  function narration() {
-    const texts = [intro.querySelector('h1').textContent,intro.querySelector('p:last-child').textContent];
-    const instructions = file==='crypto.html'
-      ? '#task, #prompt'
-      : '.controls section:not([hidden]) h2, .controls section:not([hidden]) > p, .controls section:not([hidden]) legend';
-    for (const node of document.querySelectorAll(instructions)) texts.push(node.textContent);
-    if (requested==='mission') {
-      texts.push(document.getElementById('sample').textContent,document.getElementById('output').textContent);
-    }
-    const choices = Array.from(document.querySelectorAll('main > .lab .controls button:enabled'))
-      .filter(button=>button.getClientRects().length && !button.closest('nav'))
-      .map(button=>button.textContent.replace('→','').trim());
-    if (choices.length) texts.push('선택할 수 있는 버튼은 '+choices.join(', ')+'입니다.');
-    return sentences(texts);
-  }
-  function speak(parts) {
-    if (!parts.length) return;
-    const token=++session;
-    const korean=engine.getVoices().filter(v=>/^ko(?:[-_]|$)/i.test(v.lang));
-    const voice=korean.find(v=>v.localService) || korean[0];
-    active=true;
-    listen.textContent='■ 듣기 중지';
-    recap.textContent='■ 듣기 중지';
-    listen.setAttribute('aria-pressed','true');
-    notice.textContent='';
-    function speakPart(i) {
-      if (token!==session) return;
-      if (i===parts.length) {finish();return;}
-      current=new SpeechSynthesisUtterance(parts[i]);
-      current.lang='ko-KR';
-      if (voice) current.voice=voice;
-      current.onend=()=>speakPart(i+1);
-      current.onerror=()=>{if(token===session) finish('음성을 재생할 수 없습니다. 기기의 한국어 음성 설정을 확인하세요.');};
-      try {engine.speak(current);} catch {finish('이 기기에서 음성을 재생할 수 없습니다.');}
-    }
-    speakPart(0);
-  }
-  listen.addEventListener('click',()=>{
-    if (active) {stop();return;}
-    setResults(true);
-    speak(narration());
-  });
-  const feedback=document.querySelectorAll('#result,#send-result,#guide-feedback,#feedback,#observation');
-  const observer=new MutationObserver(changes=>{
-    if (resultsButton.getAttribute('aria-pressed')!=='true') return;
-    const target=changes.map(change=>change.target).reverse().find(node=>node.getClientRects().length);
-    if (!target?.textContent.trim()) return;
+  // Only static cue IDs and authored scripts enter the player, never DOM text or note values.
+  function play(button,cue) {
     stop();
-    const parts=[target.textContent];
-    if (requested==='mission' && target.id==='result') {
-      parts.push(document.getElementById('sample').textContent,document.getElementById('output').textContent);
+    if (!Object.hasOwn(voiceScripts,cue)) return;
+    const turn = {button, started:false};
+    active = turn;
+    follow = button === results;
+    render();
+    function finish(failed = false) {
+      if (active !== turn) return;
+      active = null;
+      if (failed) follow = false;
+      notice.textContent = failed ? '음성을 재생할 수 없어요. 화면의 설명을 읽어 주세요.' : '';
+      render();
     }
-    if (target.id==='send-result') {
-      parts.push(document.getElementById('send-step').textContent);
-      const alternative=document.getElementById('change-recipient');
-      if (!alternative.hidden) parts.push(alternative.textContent);
+    function fallback() {
+      if (active !== turn || turn.speech) return;
+      if (player) {
+        player.onplaying = player.onended = player.onerror = null;
+        player.pause();
+      }
+      if (turn.started || !engine || !window.SpeechSynthesisUtterance) return finish(true);
+      try {
+        const speech = turn.speech = new SpeechSynthesisUtterance(voiceScripts[cue]);
+        speech.lang = 'ko-KR';
+        const voices = engine.getVoices().filter(v => /^ko(?:[-_]|$)/i.test(v.lang));
+        const voice = voices.find(v => v.localService) || voices[0];
+        if (voice) speech.voice = voice;
+        speech.onend = () => finish();
+        speech.onerror = () => finish(true);
+        notice.textContent = '기본 음성으로 읽고 있어요.';
+        engine.speak(speech);
+      } catch { finish(true); }
     }
-    speak(parts);
-  });
-  for (const node of feedback) observer.observe(node,{childList:true});
+    if (!player) return fallback();
+    // Reuse the element activated by a tap, including for later result updates on Safari.
+    player.onplaying = () => { turn.started = true; };
+    player.onended = () => { if (player.ended && !turn.speech) finish(); };
+    player.onerror = () => { if (player.error) fallback(); };
+    try {
+      player.src = './audio/' + cue + '.mp3';
+      player.play()?.catch(fallback);
+    } catch { fallback(); }
+  }
+  let latestResult = byId('result');
+  function currentResult() {
+    if (!wheel) return latestResult;
+    if (!byId('guided').hidden) return byId('guide-feedback');
+    return byId('exploration').hidden ? byId('feedback') : byId('observation');
+  }
+  const introCue = chapter + '-intro';
+  function explanation() {
+    if (locked()) return 'note-locked';
+    if (wheel && !byId('exploration').hidden) return 'wheel-slide';
+    if (wheel || chapter === 'chain') return currentResult().dataset.cue || introCue;
+    if (chapter === 'mission' && (latestResult.id === 'send-result' || byId('options').querySelector('button')?.disabled)) {
+      return currentResult().dataset.cue || introCue;
+    }
+    return introCue;
+  }
+  listen.onclick = () => active?.button === listen ? stop() : play(listen,explanation());
+  results.onclick = () => follow ? stop() : play(results,currentResult().dataset.cue || introCue);
+  recap.onclick = () => active?.button === recap ? stop() : play(recap,chapter+'-recap');
+  example.onclick = () => active?.button === example ? stop() : play(example,chapter+'-case');
 
-  window.addEventListener('pagehide',()=>{if(active) stop();});
-  document.querySelector('.controls nav')?.addEventListener('click',()=>{if(active) stop();});
+  const observer = new MutationObserver(changes => {
+    const target = changes.map(change => change.target).reverse()
+      .find(node => wheel ? node === currentResult() : true);
+    if (!target) return;
+    if (!wheel) latestResult = target;
+    if (follow) play(results,target.dataset.cue);
+    else render();
+  });
+  for (const node of document.querySelectorAll('#result,#send-result,#guide-feedback,#feedback,#observation')) {
+    observer.observe(node,{childList:true});
+  }
+  document.addEventListener('click',event => {
+    if (event.target.closest('.controls button, #wheel-turn, .send-actions button')) stop(true);
+  },true);
+  byId('shift')?.addEventListener('input',() => stop(true),true);
+  window.addEventListener('pagehide',() => stop());
+  document.addEventListener('visibilitychange',() => { if (document.hidden) stop(); });
+  render();
 })();
