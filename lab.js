@@ -45,6 +45,7 @@ function updateExperiment() {
   byId('cipher').textContent = transform('SIGNAL',key);
   byId('less').disabled = key === 0;
   byId('more').disabled = key === 25;
+  byId('observation').dataset.cue = key===0 ? 'wheel-still' : 'wheel-step-'+key;
   byId('observation').textContent = key===0 ? '0칸에서는 원문과 암호문이 같습니다.' : 'S에서 '+key+'칸 앞으로 가면 '+turn('S',key)+'입니다. 다른 글자에도 같은 규칙이 적용됩니다.';
   drawWheel(key,'S');
 }
@@ -64,6 +65,7 @@ function startRound() {
   byId('question').textContent = '신호 '+(round+1)+' / '+challenges.length+' 해독';
   byId('plain').textContent = data.word;
   byId('coded').textContent = transform(data.word,data.key);
+  byId('feedback').dataset.cue = 'wheel-quiz';
   byId('feedback').textContent = data.word[0]+'에서 '+turn(data.word[0],data.key)+'까지 앞으로 몇 칸일까요? Z 다음은 A입니다.';
   byId('next').disabled = true;
   byId('next').textContent = round===challenges.length-1 ? '실험으로 돌아가기' : '다음 신호 →';
@@ -84,6 +86,7 @@ function checkPrediction(value,button) {
   for (const choice of byId('choices').children) choice.setAttribute('aria-pressed',String(choice===button));
   drawWheel(value,data.word[0]);
   solved = decoded === data.word;
+  byId('feedback').dataset.cue = solved ? 'wheel-yes' : 'wheel-no';
   byId('feedback').textContent = coded+'를 '+value+'칸 되돌리면 '+decoded+'입니다. '+(solved ? '원문과 일치합니다.' : '원문과 비교하고 다시 선택하세요.');
   if (solved) {
     for (const choice of byId('choices').children) choice.disabled = choice!==button;
@@ -112,6 +115,7 @@ function startGuide() {
   byId('wheel-turn').disabled = false;
   byId('step').disabled = false;
   byId('continue').disabled = true;
+  byId('guide-feedback').dataset.cue = 'wheel-intro';
   byId('guide-feedback').textContent = '지금은 A와 A가 마주 봅니다. 한 칸 돌려 보세요.';
   for (const answer of byId('answers').children) {
     answer.disabled = true;
@@ -126,6 +130,7 @@ byId('step').onclick = () => {
   byId('wheel-turn').disabled = true;
   byId('step').disabled = true;
   for (const answer of byId('answers').children) answer.disabled = false;
+  byId('guide-feedback').dataset.cue = 'wheel-turn';
   byId('guide-feedback').textContent = 'A 다음은 B입니다. 같은 방향으로 Z 다음에 올 글자를 고르세요.';
   byId('answers').firstElementChild.focus({preventScroll:true});
 };
@@ -134,6 +139,7 @@ for (const answer of byId('answers').children) answer.onclick = () => {
   const selected = answer.textContent;
   const solvedGuide = selected === turn('Z',1);
   for (const choice of byId('answers').children) choice.setAttribute('aria-pressed',String(choice===answer));
+  byId('guide-feedback').dataset.cue = solvedGuide ? 'wheel-wrap' : selected==='Y' ? 'wheel-back' : 'wheel-zero';
   byId('guide-feedback').textContent = solvedGuide
     ? 'Z 다음은 다시 A입니다. 같은 키를 쓰면 모든 글자가 한 칸씩 이동합니다.'
     : selected==='Y' ? 'Y는 Z에서 한 칸 뒤로 간 결과입니다. 앞으로 한 칸 가 보세요.' : 'Z 그대로라면 키가 0입니다. 알파벳을 원으로 이어 보세요.';
