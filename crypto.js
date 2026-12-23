@@ -3,15 +3,21 @@ const lessons = {
   ...bitcoinLessons,
   keys: {
     chapter:'02 · 비밀 메시지', title:'내 쪽지는 어떤 열쇠로 열릴까?',
-    question:'친구에게 보낼 약속을 한 줄 써 보세요. 쪽지를 잠그면 그 말은 어떻게 보일까요?',
+    question:'쪽지를 잠근 뒤 친구 입장에서 열어 보세요. 이 화면에서만 하는 실험이라 실제로 전송되지는 않아요.',
     specimen:'쪽지', label:'전달되는 암호문', sample:'아직 잠그기 전입니다.', output:'열어 본 결과',
-    task:'한 줄 쓰고 잠가 보세요', prompt:'예시 문장을 그대로 쓰거나 내 말로 바꿔 보세요.',
+    task:'한 줄 쓰고 잠가 보세요', prompt:'예시를 그대로 써도 좋아요. 실제 비밀이나 개인정보는 적지 마세요.',
     choices:['쪽지 잠그기','같은 열쇠로 열기','다른 열쇠로 열기','다시 쓰기'], initialEnabled:[true,false,false,false],
     hint:'문장이 준비되면 ‘쪽지 잠그기’를 누르세요.',
-    takeaway:'잠긴 쪽지는 그대로 복사할 수 있습니다. 그 안의 약속을 읽으려면 잠글 때 쓴 열쇠가 필요합니다. 같은 비밀 열쇠로 잠그고 여는 방식을 대칭키 암호라고 합니다.',
-    theory:'암호화는 원문과 키로 암호문을 만드는 계산입니다. 대칭키 방식에서는 보내는 쪽과 받는 쪽이 같은 비밀 키를 사용합니다. 여기서는 브라우저가 만든 AES 키로 메시지를 잠그고, 선택한 키로 실제 복호화를 시도합니다. AES-GCM은 내용이 바뀌었는지도 함께 검사합니다.',
-    caseTitle:'검색창에 쓴 말은 누가 읽을까?',
-    example:'Signal 같은 종단간 암호화 메신저에서는 중간에 쪽지를 전달하는 컴퓨터가 내용을 읽을 수 없어요. 쪽지를 받은 친구의 기기에서 열어 봅니다. 검색창에 쓴 질문은 검색 사이트에 도착해야 답을 받을 수 있습니다. HTTPS는 내 브라우저에서 그 사이트까지 가는 길을 보호합니다.',
+    feedback:{
+      empty:'잠글 내용을 한 글자 이상 써 주세요.',
+      locked:'쪽지가 잠겼어요. 두 열쇠 중 어느 쪽으로 열릴까요?',
+      opened:'같은 열쇠로 열었더니 처음 쓴 문장이 돌아왔어요. 다른 열쇠로도 열릴까요?',
+      wrong:'다른 열쇠로는 열리지 않았어요. 이번에는 같은 열쇠로 열어 보세요.'
+    },
+    takeaway:'잠긴 쪽지를 복사해도 열쇠까지 생기진 않아요. 쪽지를 읽으려면 잠글 때 쓴 열쇠가 필요해요. 이렇게 같은 열쇠로 잠그고 여는 방식을 대칭키 암호라고 해요.',
+    theory:'암호화는 원문과 키로 암호문을 만드는 계산입니다. 대칭키 방식에서는 보내는 쪽과 받는 쪽이 같은 비밀 키를 사용합니다. 여기서는 브라우저가 두 개의 열쇠를 만듭니다. 하나로 쪽지를 잠그고, 여러분이 고른 열쇠로 원문을 되찾는 복호화를 시도합니다. 두 사람이 열쇠를 안전하게 나누는 과정은 생략했습니다. AES-GCM은 내용이 바뀌었는지도 함께 검사합니다.',
+    caseTitle:'메신저와 검색창에 같은 말을 쓰면 누가 읽을까요?',
+    example:'시그널 같은 메신저에서 종단간 암호화로 친구에게 보낸 말은 중간에서 전달하는 서버가 읽을 수 없어요. 반면에 검색창에 같은 말을 입력하고 검색하면 검색 사이트가 그 말을 읽고 결과를 보여 줘요. 이때 HTTPS는 내 브라우저와 검색 사이트 사이에서 오가는 내용을 보호해요.',
     transfer:'다른 친구가 잠긴 쪽지를 그대로 전달받았습니다. 내용을 읽으려면 무엇이 더 필요할까요?',
     answer:'그 쪽지를 잠글 때 쓴 비밀 열쇠가 필요합니다. 쪽지를 복사해도 열쇠까지 생기지는 않습니다.',
     refs:[
@@ -92,8 +98,8 @@ async function prepareExperiment() {
       received.hidden = !on;
       wire.hidden = !on;
       if (!on) wire.open = false;
-      el('task').textContent = on ? '친구의 자리에서 열어 보세요' : lesson.task;
-      el('prompt').textContent = on ? '쪽지를 잠글 때 쓴 열쇠와 다른 열쇠를 번갈아 써 보세요.' : lesson.prompt;
+      el('task').textContent = on ? '이번엔 친구가 되어 열어 보세요' : lesson.task;
+      el('prompt').textContent = on ? '두 열쇠를 하나씩 눌러 보고 결과를 비교해 보세요.' : lesson.prompt;
     }
     showRecipient(false);
     let sealed;
@@ -113,7 +119,7 @@ async function prepareExperiment() {
         const note = field.value;
         if (!note.trim()) {
           field.focus();
-          return {output:waiting,result:'잠글 내용을 한 글자 이상 써 주세요.',enabled:editing};
+          return {output:waiting,result:lesson.feedback.empty,enabled:editing};
         }
         const params = {name:'AES-GCM',iv:crypto.getRandomValues(new Uint8Array(12))};
         field.readOnly = true;
@@ -125,14 +131,14 @@ async function prepareExperiment() {
           field.readOnly = false;
           throw error;
         }
-        return {sample:hex(sealed.encrypted),output:waiting,result:'쪽지가 친구에게 도착했어요. 어느 열쇠로 열어 볼까요?',enabled:locked};
+        return {sample:hex(sealed.encrypted),output:waiting,result:lesson.feedback.locked,enabled:locked};
       }
       try {
         const clear = await api.decrypt(sealed.params,choice===1?shared:other,sealed.encrypted);
-        return {output:new TextDecoder().decode(clear),result:'잠글 때 쓴 열쇠로 열렸습니다. 처음 쓴 문장이 돌아왔어요. 다른 열쇠로도 열릴까요?',enabled:locked};
+        return {output:new TextDecoder().decode(clear),result:lesson.feedback.opened,enabled:locked};
       } catch(error) {
         if (error.name !== 'OperationError') throw error;
-        return {output:'열리지 않았어요. 이 열쇠로는 내용을 읽을 수 없어요.',result:'다른 열쇠로는 열리지 않았습니다. 잠글 때 쓴 열쇠로 다시 열어 보세요.',enabled:locked};
+        return {output:'열리지 않았어요. 이 열쇠로는 내용을 읽을 수 없어요.',result:lesson.feedback.wrong,enabled:locked};
       }
     };
   }

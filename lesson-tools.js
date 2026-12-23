@@ -75,6 +75,130 @@
     direct.href='#transfer-lab';
     tools.append(direct);
   }
+  // The note may contain personal text. Only authored strings can enter either player.
+  function noteReader(note) {
+    const engine = window.speechSynthesis;
+    const canSpeak = !!engine && typeof window.SpeechSynthesisUtterance === 'function';
+    const results = make('button','결과 듣기');
+    const recap = make('button','▶ 정리 듣기');
+    const example = make('button','사례 듣기');
+    for (const button of [results,recap,example]) button.type = 'button';
+    listen.after(results);
+    document.querySelector('.lesson-reading h2').after(recap);
+    document.getElementById('case-title').after(example);
+    const result = document.getElementById('result');
+    const locked = () => !document.getElementById('note-received').hidden;
+    const introText = '친구에게 쪽지를 보내 볼까요? 화면에 있는 문장을 바꿔도 좋아요. 먼저 쪽지를 잠가 보세요.';
+    const clips = {intro:'./note-intro.mp3', recap:'./note-recap.mp3'};
+    const messages = [note.hint, ...Object.values(note.feedback),
+      '실험을 준비하고 있습니다.', '계산을 마치지 못했습니다. 다시 선택해 주세요.',
+      '이 브라우저에서 암호 계산을 시작할 수 없습니다. HTTPS로 공개 페이지를 열어 주세요.'];
+    const instructions = () => locked()
+      ? '두 열쇠를 하나씩 눌러 보세요. ' + note.choices.slice(1).join(', ') + ' 중에서 고를 수 있어요.'
+      : note.hint;
+
+    let active = null, follow = false;
+    function render() {
+      for (const [button,label] of [[listen,locked() ? '▶ 조작 듣기' : '▶ 설명 듣기'],
+        [recap,'▶ 정리 듣기'],[example,'사례 듣기']]) {
+        const playing = active?.button === button;
+        button.textContent = playing ? '■ 듣기 중지' : label;
+        button.setAttribute('aria-pressed',String(playing));
+      }
+      results.textContent = follow ? '■ 결과 듣기 끄기' : '결과 듣기';
+      results.setAttribute('aria-pressed',String(follow));
+      results.disabled = example.disabled = !canSpeak;
+      listen.disabled = locked() && !canSpeak;
+    }
+    function stop(keepFollowing = false) {
+      const last = active;
+      active = null;
+      follow = keepFollowing === true && follow;
+      notice.textContent = '';
+      if (last?.audio) {
+        last.audio.onended = last.audio.onerror = null;
+        last.audio.pause();
+        last.audio.removeAttribute('src');
+        last.audio.load();
+      }
+      if (last?.speech) engine.cancel();
+      render();
+    }
+    function play(button,text,clip) {
+      stop();
+      const turn = {button};
+      active = turn;
+      follow = button === results;
+      render();
+      function finish(failed = false) {
+        if (active !== turn) return;
+        active = null;
+        if (failed) {
+          follow = false;
+          notice.textContent = '소리를 재생할 수 없어요. 화면의 설명을 읽어 주세요.';
+        }
+        render();
+      }
+      function speak() {
+        if (active !== turn || turn.speech) return;
+        if (!canSpeak) return finish(true);
+        try {
+          const speech = turn.speech = new SpeechSynthesisUtterance(text);
+          speech.lang = 'ko-KR';
+          const voices = engine.getVoices().filter(v => /^ko(?:[-_]|$)/i.test(v.lang));
+          const voice = voices.find(v => v.localService) || voices[0];
+          if (voice) speech.voice = voice;
+          speech.onend = () => finish();
+          speech.onerror = () => finish(true);
+          engine.speak(speech);
+        } catch { finish(true); }
+      }
+      if (!clip || typeof Audio !== 'function') return speak();
+      let audio;
+      try { audio = turn.audio = new Audio(clip); } catch { return speak(); }
+      function fallback() {
+        if (active !== turn || turn.audio !== audio) return;
+        turn.audio = null;
+        audio.onended = audio.onerror = null;
+        audio.pause();
+        // An interrupted clip must never start over in the browser voice.
+        if (audio.currentTime > 0) finish(true);
+        else speak();
+      }
+      audio.onended = () => { if (turn.audio === audio) finish(); };
+      audio.onerror = fallback;
+      try { audio.play()?.catch(fallback); } catch { fallback(); }
+    }
+    function readResult() {
+      const message = messages.find(value => value === result.textContent);
+      if (!message) return stop();
+      const actions = message === note.feedback.locked ? ' ' + instructions() : '';
+      play(results,message + actions);
+    }
+    listen.onclick = () => {
+      if (active?.button === listen) return stop();
+      if (locked()) play(listen,instructions());
+      else play(listen,introText,clips.intro);
+    };
+    results.onclick = () => follow ? stop() : readResult();
+    recap.onclick = () => active?.button === recap ? stop() : play(recap,note.takeaway,clips.recap);
+    example.onclick = () => active?.button === example ? stop()
+      : play(example,[note.caseTitle,note.example.replace('HTTPS','에이치 티 티 피 에스'),note.transfer].join(' '));
+    new MutationObserver(() => {
+      if (follow) readResult();
+      else render();
+    }).observe(result,{childList:true});
+    document.getElementById('options').addEventListener('click',event => {
+      if (!event.target.closest('button')) return;
+      stop(true);
+    },true);
+    window.addEventListener('pagehide',() => stop());
+    document.addEventListener('visibilitychange',() => { if (document.hidden) stop(); });
+    render();
+  }
+
+  if (file === 'crypto.html' && id === 'keys') return noteReader(lessons.keys);
+
   const engine=window.speechSynthesis;
   if (!engine || typeof window.SpeechSynthesisUtterance!=='function') {
     listen.disabled=true;
